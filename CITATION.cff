@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "SAGE: a quarterly heterogeneous-agent model of wellbeing"
+type: software
+version: "2.1"
+date-released: "2026-11-28"
+license: MIT
+repository-code: "https://github.com/conway1521/sage_macro"
+authors:
+  - given-names: Alessandro
+    family-names: Conway
+preferred-citation:
+  type: report
+  title: "SAGE, version 2: a quarterly economy with unemployment durations, benefit profiles and job search"
+  authors:
+    - given-names: Alessandro
+      family-names: Conway
+  year: 2026
+  notes: "Model note"

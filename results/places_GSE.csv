@@ -1,0 +1,7 @@
+measure,place,France,Germany,Italy
+participation,nation_without_E,0.233,0.279,0.125
+participation,nation_with_E,0.230,0.278,0.125
+participation,cities,0.215,0.275,0.127
+participation,towns_and_suburbs,0.226,0.279,0.124
+participation,rural,0.250,0.283,0.122
+multiplier_of_participation,nation_with_E,1.36,1.43,1.20

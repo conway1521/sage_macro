@@ -14,16 +14,16 @@ Run a live script with `julia --project=scripts/run_env scripts/<name>.jl` from 
 |---|---|
 | `agency_core.jl` | Agency as a dimension of experienced wellbeing: the hardship half of the SAGE agency object, computed inside the Bewley economy. |
 | `agency_shock.jl` | Agency as protection against being knocked off course. |
-| `egm2_core.jl` | The two-asset household problem (TWO_ASSET_DESIGN.md): liquid b, return R, and illiquid k, return Rk, which accrues to k and can be changed only at a fixed cost chi0. |
-| `egm_core.jl` | The endogenous-grid solver for the household problem (SOLVER_DESIGN.md). |
+| `egm2_core.jl` | The two-asset household problem (docs/history/TWO_ASSET_DESIGN.md): liquid b, return R, and illiquid k, return Rk, which accrues to k and can be changed only at a fixed cost chi0. |
+| `egm_core.jl` | The endogenous-grid solver for the household problem (docs/history/SOLVER_DESIGN.md). |
 | `modular_stack.jl` | The whole modular stack in load order, as one file, so that it can be sent to a worker with a single @everywhere include. |
 | `modular_workers.jl` | Bootstrap for anything that uses the modular layer in parallel: start single-threaded worker processes and load the whole stack on every one of them, master included, so  |
-| `place_layer.jl` | The place layer, E1 (E_PLACE_CONCEPT.md, economics specification version 1). |
+| `place_layer.jl` | The place layer, E1 (docs/history/E_PLACE_CONCEPT.md, economics specification version 1). |
 | `proto_participation_core.jl` | Shared core for the participation-margin prototypes: household problem with work effort AND a discrete participation choice (lump QBAR), given the aggregate participation |
-| `reporting_core.jl` | The reporting layer, per household solve (PLAN_MASTER.md, version 2.0, item 7). |
+| `reporting_core.jl` | The reporting layer, per household solve (docs/history/PLAN_MASTER.md, version 2.0, item 7). |
 | `sa_core.jl` | Computational core of the S+A paper: agency meets the participation margin. |
 | `sage_modular.jl` | The modular SAGE economy: one configuration type, one solver, one result. |
-| `transition_core.jl` | Transitions and impulse responses (PLAN_MASTER.md, version 2.0, item 7b), one asset, the social dimension off (G and G+A) in this first version. |
+| `transition_core.jl` | Transitions and impulse responses (docs/history/PLAN_MASTER.md, version 2.0, item 7b), one asset, the social dimension off (G and G+A) in this first version. |
 | `unemployment_core.jl` | Stage 6 core: the four-state (z, s) household with unemployment risk, the per-cell summary everything downstream is read off, and the hardship categories. |
 
 ## Live scripts (61)
@@ -59,7 +59,7 @@ Run a live script with `julia --project=scripts/run_env scripts/<name>.jl` from 
 | `calibrate_country.jl` | Calibrate one country and one configuration on the modular engine. |
 | `calibrate_nz7.jl` | Recalibration at seven productivity states. |
 | `calibrate_ratio.jl` | Calibrate the social technology with the unemployed at the INSEE ratio. |
-| `calibrate_two_asset.jl` | Calibrate the two-asset model (TWO_ASSET_DESIGN.md) for one country and a configuration without the social dimension (G or GA; the S configurations fo |
+| `calibrate_two_asset.jl` | Calibrate the two-asset model (docs/history/TWO_ASSET_DESIGN.md) for one country and a configuration without the social dimension (G or GA; the S configurations fo |
 | `calibrate_two_asset_e.jl` | Calibrate the two-asset model with E on (GE or GAE) for one country: the economy over places (place_layer.jl, TL2 by default), with the same four G targets as calibrate_t |
 | `calibrate_two_asset_s.jl` | Calibrate the two-asset model with the social dimension on (GSA, or GS) for one country. |
 
@@ -67,13 +67,13 @@ Run a live script with `julia --project=scripts/run_env scripts/<name>.jl` from 
 
 | script | what it does |
 |---|---|
-| `assessment_moments.jl` | Untargeted moments of each calibrated G+S+A economy against the validation benchmarks in PLAN_MASTER.md. |
+| `assessment_moments.jl` | Untargeted moments of each calibrated G+S+A economy against the validation benchmarks in docs/history/PLAN_MASTER.md. |
 | `estimate_epsilon.jl` | E's one parameter, the community elasticity epsilon (omega_p = omega x (infra_p / infra_national)^epsilon), estimated on Italy's 21 TL2 regions and te |
 | `policy_equilibria.jl` | Stable participation equilibria of every economy in the policy tests. |
 | `policy_tests.jl` | Policy tests on a country's calibrated configurations, with A on and off. |
 | `report_policies.jl` | The reporting layer on a full economy: France G+S+A, three policies from the policy tests, each against the baseline. |
 | `run_places.jl` | E with all channels, by country: composition, access to work, conversion, commuting and (France) community, each alone and all together, at both ends of the community ela |
-| `run_places_tl2.jl` | E at the OECD TL2 level (E_PLACE_CONCEPT.md, "The standard"): each region its own economy with composition, access to work and conversion from Eurostat regional data, com |
+| `run_places_tl2.jl` | E at the OECD TL2 level (docs/history/E_PLACE_CONCEPT.md, "The standard"): each region its own economy with composition, access to work and conversion from Eurostat regional data, com |
 | `stage7_nz7.jl` | Stage 7 again, on seven productivity states and on the modular layer. |
 | `validate_countries.jl` | Cross-country validation of the agency column. |
 
@@ -157,33 +157,33 @@ Not on the modular stack. Listed so that nothing here is mistaken for a current 
 | `proto_participation.jl` | Prototype: discrete social-participation margin (Brock-Durlauf route to multiplicity under HONEST elasticities). |
 | `proto_participation_taste.jl` | Participation margin with taste dispersion (Brock-Durlauf direction). |
 | `prototype.jl` | Prototype run: solve the stationary SAGE/Bewley model and sanity-check it against the qualitative facts reported in the thesis (Figures 2, 4, 6). |
-| `s6_check_identity.jl` | STAGE6.md Part 6, check 5: the stationarity identity with four states and the union hardship event. |
-| `s6_check_na.jl` | STAGE6.md Part 6, check 6: the asset grid, na 200 against 400, on the pooled baseline and on the two policies whose agency effects run through wealth (the subsidy) and th |
-| `s6_check_theta.jl` | STAGE6.md Part 6, check 7: theta halved at the calibrated point, four belonging scales per cell placed where the taste mass sits. |
+| `s6_check_identity.jl` | docs/history/STAGE6.md Part 6, check 5: the stationarity identity with four states and the union hardship event. |
+| `s6_check_na.jl` | docs/history/STAGE6.md Part 6, check 6: the asset grid, na 200 against 400, on the pooled baseline and on the two policies whose agency effects run through wealth (the subsidy) and th |
+| `s6_check_theta.jl` | docs/history/STAGE6.md Part 6, check 7: theta halved at the calibrated point, four belonging scales per cell placed where the taste mass sits. |
 | `s6_common.jl` | Shared constants for stage 6. |
 | `s6_diag_block.jl` | Diagnostic: how much of the recalibration shift is the unemployed block? |
 | `s6_diag_decomp.jl` | Why did the map steepen? |
-| `s6_omega_table.jl` | Collate stage 6 across the omega sweep (STAGE6.md Part 6, check 9). |
+| `s6_omega_table.jl` | Collate stage 6 across the omega sweep (docs/history/STAGE6.md Part 6, check 9). |
 | `s6_pop.jl` | Population machinery for stage 6, shared by the driver and every check. |
-| `s6_second_path.jl` | STAGE6.md Part 6, check 10: every taste node solved directly at its own belonging scale, no response family and no interpolation, pooled by mass. |
-| `s6_test_grid.jl` | STAGE6.md Part 6, check 3: is a_max = 4 still scaled to the wealth distribution once households save against job loss? |
-| `s6_test_parallel.jl` | STAGE6.md Part 6, check 2 (P2), redone for process parallelism: the pmap build must be identical to the serial build to the last bit. |
-| `s6_test_switchoff.jl` | STAGE6.md Part 6, check 1 (P1): with delta = 0 the four-state model must reproduce the stage-5b two-state family to solver tolerance. |
+| `s6_second_path.jl` | docs/history/STAGE6.md Part 6, check 10: every taste node solved directly at its own belonging scale, no response family and no interpolation, pooled by mass. |
+| `s6_test_grid.jl` | docs/history/STAGE6.md Part 6, check 3: is a_max = 4 still scaled to the wealth distribution once households save against job loss? |
+| `s6_test_parallel.jl` | docs/history/STAGE6.md Part 6, check 2 (P2), redone for process parallelism: the pmap build must be identical to the serial build to the last bit. |
+| `s6_test_switchoff.jl` | docs/history/STAGE6.md Part 6, check 1 (P1): with delta = 0 the four-state model must reproduce the stage-5b two-state family to solver tolerance. |
 | `s6_workers.jl` | Start single-threaded worker processes and load the stage-6 code on all of them (master included, via @everywhere, so that every process holds ONE cop |
-| `s7_check_identity.jl` | STAGE7.md Part 6, check 5: the stationarity identity with four states and the union hardship event. |
-| `s7_check_na.jl` | STAGE7.md Part 6, check 6: the asset grid, na 200 against 400, on the pooled baseline and on the two policies whose agency effects run through wealth (the subsidy) and th |
-| `s7_check_theta.jl` | STAGE7.md Part 6, check 7: theta halved at the calibrated point, four belonging scales per cell placed where the taste mass sits. |
+| `s7_check_identity.jl` | docs/history/STAGE7.md Part 6, check 5: the stationarity identity with four states and the union hardship event. |
+| `s7_check_na.jl` | docs/history/STAGE7.md Part 6, check 6: the asset grid, na 200 against 400, on the pooled baseline and on the two policies whose agency effects run through wealth (the subsidy) and th |
+| `s7_check_theta.jl` | docs/history/STAGE7.md Part 6, check 7: theta halved at the calibrated point, four belonging scales per cell placed where the taste mass sits. |
 | `s7_common.jl` | Stage 7 constants. |
 | `s7_diag_nbeta.jl` | The jagged map is the discount distribution, not the belonging grid. |
 | `s7_diag_quad.jl` | Last suspect for the jagged loss surface: the taste quadrature. |
 | `s7_diag_slope.jl` | Is the map slope of 0.9908 a property of the economy or of the exact minimiser? |
 | `s7_diag_ugrid.jl` | Is the jagged slope an economy or a grid? |
-| `s7_omega_table.jl` | Collate stage 7 across the omega sweep (STAGE7.md Part 6). |
+| `s7_omega_table.jl` | Collate stage 7 across the omega sweep (docs/history/STAGE7.md Part 6). |
 | `s7_pop.jl` | Population machinery for stage 7: stage 6 with a population of permanent discount-factor types behind every cell. |
 | `s7_probe.jl` | Stage 7 probe: what magnitudes do the two new parameters need? |
 | `s7_probe2.jl` | Stage 7, second probe. |
 | `s7_probe3.jl` | Stage 7, third probe. |
-| `s7_second_path.jl` | STAGE7.md Part 6, check 10: every taste node solved directly at its own belonging scale, no response family and no interpolation, pooled by mass. |
+| `s7_second_path.jl` | docs/history/STAGE7.md Part 6, check 10: every taste node solved directly at its own belonging scale, no response family and no interpolation, pooled by mass. |
 | `s7_workers.jl` | Start single-threaded worker processes and load the stage-6 code on all of them (master included, via @everywhere, so that every process holds ONE cop |
 | `sa_agency.jl` | A on its own, and A alongside S: the agency dimension of the SAGE dashboard computed on the S+A model, at the stage-5b calibration, without touching behaviour. |
 | `sa_countries.jl` | Cross-country robustness for the S+A policy results. |

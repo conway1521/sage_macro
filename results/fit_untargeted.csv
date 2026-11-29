@@ -1,0 +1,7 @@
+configuration,hand_to_mouth_model,hand_to_mouth_target,mpc_12_months_model,mpc_12_months_survey,fall_on_job_loss
+France G,0.273,0.268,0.73,0.33,0.165
+Germany G,0.253,0.252,0.54,0.46,0.168
+Italy G,0.194,0.203,0.41,0.49,0.170
+"France G+A, search fitted (dread in wellbeing only)",0.270,,0.71,,0.164
+"Germany G+A, search fitted",0.253,,0.62,,0.228
+"Italy G+A, search fitted",0.199,,0.53,,0.220

@@ -1,0 +1,6 @@
+country,configuration,cities,towns_and_suburbs,rural
+Germany,G+S+A+E full,0.193,0.272,0.358
+Germany,G+S+A+E job search off,0.195,0.274,0.359
+Germany,G+S+A+E dread in wellbeing only,0.416,0.453,0.474
+Italy,G+S+A+E full,0.193,0.201,0.203
+Italy,G+S+A+E dread in wellbeing only,0.255,0.257,0.262

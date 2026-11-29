@@ -1,0 +1,12 @@
+measure,place,France,Germany,Italy
+hand_to_mouth,nation_without_E,0.271,0.252,0.199
+hand_to_mouth,nation_with_E,0.274,0.258,0.199
+hand_to_mouth,cities,0.263,0.193,0.193
+hand_to_mouth,towns_and_suburbs,0.282,0.272,0.201
+hand_to_mouth,rural,0.279,0.358,0.203
+participation,nation_without_E,0.232,0.279,0.125
+participation,nation_with_E,0.230,0.278,0.125
+participation,cities,0.216,0.276,0.127
+participation,towns_and_suburbs,0.226,0.278,0.124
+participation,rural,0.247,0.282,0.122
+multiplier_of_participation,nation_with_E,1.35,1.38,1.22

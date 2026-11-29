@@ -17,7 +17,7 @@ on:
         description: "Worker processes (3 fits one-asset work on a 16 GB runner; fewer for two assets on fine grids)"
         default: "3"
       dread:
-        description: "1: dread of job loss enters choices, configurations with A read their _D files (phase 1 of ROADMAP.md)"
+        description: "1: dread of job loss enters choices, configurations with A read their _D files (phase 1 of docs/history/ROADMAP.md)"
         default: "0"
       threads:
         description: "Julia threads per process (the two-asset solver uses them; keep workers x threads at most 4)"

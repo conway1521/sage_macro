@@ -1,0 +1,11 @@
+measure,place,France,Germany,Italy
+hand_to_mouth,nation_without_E,0.273,0.253,0.194
+hand_to_mouth,nation_with_E,0.276,0.253,0.194
+hand_to_mouth,cities,0.268,0.236,0.197
+hand_to_mouth,towns_and_suburbs,0.285,0.259,0.193
+hand_to_mouth,rural,0.275,0.273,0.190
+unemployment,nation_without_E,0.109,0.098,0.099
+unemployment,nation_with_E,0.117,0.098,0.100
+unemployment,cities,0.123,0.130,0.113
+unemployment,towns_and_suburbs,0.136,0.089,0.094
+unemployment,rural,0.092,0.055,0.088

@@ -1,48 +1,69 @@
-# SAGE-Bewley
+# SAGE
 
-A modern, modular, heterogeneous-agent macro model of wellbeing, built on the SAGE
-framework (Snower and Lima de Miranda). A refurbishment of a 2020 master's thesis
-into a stable, calibrated, reusable engine, with a ladder of papers that add the
-wellbeing dimensions one at a time.
+A quarterly heterogeneous-agent model of household wellbeing in France, Germany and Italy, written in Julia.
 
-## Contents
+Households save in one liquid asset, lose and find work, and draw benefits as each country's rules pay them, quarter by quarter. Beside material living standards (G, gain), three dimensions of wellbeing can be switched on: social participation (S), agency (A: dread of losing one's job and job search) and environment (E: places by degree of urbanisation, and air quality). Switching a dimension off returns the model without it exactly, which is tested for every pair. Every parameter is a published estimate, fitted to a named moment, or a stated normalisation.
 
-- `SAGE_Bewley/` the Julia solver, scripts, and figures, plus an interactive Pluto
-  notebook. The model is modular: social cohesion, agency, and a policy lever are
-  flags on one engine.
-- `paper/` the lead working paper (LaTeX), "Social Cohesion as a Coordination
-  Problem", with its figures and bibliography.
-- The public lecture built from this engine lives in its own repository,
-  [sage-bewley](https://github.com/conway1521/sage-bewley), and is served at
-  conway1521.github.io/sage-bewley. That repository is the shareable front door;
-  this one is the research workshop (engine, papers, calibration, data). The local
-  `sage-lectures/` folder is that repository's working copy and is not tracked here.
+The model began as my master's thesis (Conway 2020) and was rebuilt in 2026 on the Eurosystem Household Finance and Consumption Survey. Version 2.1 is the finished release.
 
-## The model in one line
+- **Model note:** [`paper/sage_v2_note.pdf`](paper/sage_v2_note.pdf), with every parameter, target, test and limit. A shorter summary is [`paper/sage_v2_summary.pdf`](paper/sage_v2_summary.pdf).
+- **Results:** [`results/`](results/), every table of the note as a CSV file.
+- **Explorer:** an interactive page with the switches, at [alessandroconway.com/portfolio/sage](https://alessandroconway.com/portfolio/sage/).
 
-A standard incomplete-markets economy where households split time between market work
-and contributing to a social public good. Behavioural social cohesion plus agency
-inequality make cohesion a coordination problem with multiple equilibria, and a
-make-work-pay policy raises consumption while eroding cohesion, a tradeoff that
-single-index welfare analysis cannot see.
+## What the model shows
 
-## Run the model
+The wellbeing account is in points of life satisfaction per head and per year, so it reads directly in WELLBYs. Dread of a change in one's job situation over the coming year costs 0.04 to 0.05 points per head, on the scale of unemployment's own cost beyond income, because it reaches everyone in work. Taking part in community life adds about 0.01 to 0.02 points, and air quality costs 0.05 to 0.10. With places switched on, Germany's hand-to-mouth share rises from cities to rural areas, and the gradient comes from dread acting on households' choices.
+
+## Limits
+
+The model note states them in full. The main ones are these. The model has one asset, so it cannot show households with housing or pension wealth and little cash. The marginal propensity to consume within twelve months is above the survey in France and Germany, and the fall in consumption on job loss is four to five times the Swedish register benchmark. The model is in partial equilibrium: the interest rate is the measured real return on deposits, held fixed because the three countries share a monetary policy, and wages are fixed. Policy results are comparisons of steady states.
+
+## Running it
+
+The solver needs Julia 1.7.2. The minimal environment is `SAGE_Bewley/scripts/run_env`.
 
 ```bash
-cd SAGE_Bewley
-julia --project=. -e 'import Pkg; Pkg.instantiate()'
-julia --project=. scripts/prototype.jl      # solve and diagnostics
-julia --project=. run.jl                     # the interactive Pluto notebook
+julia --project=SAGE_Bewley/scripts/run_env -e 'using Pkg; Pkg.instantiate()'
+julia --project=SAGE_Bewley/scripts/run_env SAGE_Bewley/scripts/probe_reduction.jl
 ```
 
-## Build the paper
+The second line is the quick check that runs on every push: with S off, the participation solver must reproduce the base model to 1e-6. It takes about a minute.
 
-```bash
-cd paper
-latexmk -pdf sage_s.tex
-```
+A full configuration takes from half an hour (G) to most of a day (G+S+A with places), more than a laptop should carry. The repository is public, so a fork can run everything on GitHub's free runners from the Actions tab:
 
-## Status
+| What | Workflow | Inputs |
+|---|---|---|
+| Calibrate G or G+A | `probe` | `script=calibrate_quarterly.jl` with the country and configuration |
+| Fit job search | `probe` | `script=calibrate_search_q.jl` |
+| Calibrate G+S or G+S+A | `probe` | `script=calibrate_quarterly_s.jl` |
+| The on/off test of the switches | `probe` | `script=onoff_v2q.jl` |
+| Spending a windfall, by year and by liquid wealth | `probe` | `script=probe_v2_impc.jl` |
+| The brute-force benchmark for job search | `probe` | `script=benchmark_search.jl` |
+| Places (any configuration with E) | `places` | `code` and `cfg`; long runs hand over between jobs on their own |
 
-The baseline, S, and S+A results are done and reproducible. See the research notes
-for the programme logic, roadmap, and live status.
+Each script's header gives its arguments. Calibrations are written as files in `SAGE_Bewley/scripts/` (`calibration_v5q_<country>_<configuration>.txt`), and the committed ones are those the note reports. The loader `quarterly_calibrated(code, cfg)` in `SAGE_Bewley/scripts/quarterly.jl` reads them.
+
+## Repository
+
+- `SAGE_Bewley/` the solver (`src/`, `scripts/`) and figures.
+- `paper/` the model notes and summaries for versions 1 and 2.
+- `results/` the note's tables as CSV files.
+- `data/` the official statistics the model is calibrated to, and the aggregate HFCS targets.
+- `hfcs_protocol/` the code that computes the HFCS targets. The survey's microdata never enter the repository.
+- `docs/history/` working notes from the model's development, kept for the record.
+
+## Data
+
+This repository uses data from the Eurosystem Household Finance and Consumption Survey. Results are aggregates, and cells with fewer than 30 unweighted households are suppressed. Other data are official statistics from Eurostat, the OECD (TaxBEN) and the ECB, and the European Social Survey, whose microdata are not redistributed.
+
+## Citing
+
+Please cite the model note:
+
+> Conway, A. (2026). SAGE, version 2: a quarterly economy with unemployment durations, benefit profiles and job search. Model note and code, github.com/conway1521/sage_macro.
+
+`CITATION.cff` gives the same in machine-readable form. The thesis the model began as is Conway, A. (2020), *Wellbeing and macroeconomics: a SAGE approach*, Oxford.
+
+## Licence and questions
+
+The code is under the MIT licence (`LICENSE`), and the notes in `paper/` are under CC BY 4.0 (`LICENSE-docs.md`). The model is provided as it is. Questions are welcome as GitHub issues, and I answer when I can.

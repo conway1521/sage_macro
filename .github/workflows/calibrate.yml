@@ -54,7 +54,7 @@ on:
         description: "With v5=1, the state out of work sized to the official count of jobless households (variants under test): 0, 1 (a fitted floor beside the state's assistance; files calibration_v5o_*) or 2 (one measured minimum income, no fitted floor; files calibration_v5m_*)"
         default: "0"
       dread:
-        description: "1: dread of job loss enters choices (phase 1 of ROADMAP.md); a configuration with A writes its own _D file"
+        description: "1: dread of job loss enters choices (phase 1 of docs/history/ROADMAP.md); a configuration with A writes its own _D file"
         required: false
         default: "0"
       pop:
