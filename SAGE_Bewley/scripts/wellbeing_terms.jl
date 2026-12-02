@@ -65,7 +65,7 @@ function account_terms(code, cfg, c, r, Q)
     # version 2 has the inactive state N, which `unemployment` counts as out of work; the ESS gap is measured among the
     # unemployed, so the term covers the unemployed (U and L) and the inactive share is shown beside it
     if Q
-        P = r.pooled; cs_ = cells_of(c); st = stypes(params_of(SAGEConfig(c; effort_mode = :free), cs_[1])[1])
+        P = r.pooled; cs_ = cells_of(c); st = stypes(params_of(SAGEConfig(c; effort_mode = :free, tax_mode = :lump, lumptax = 0.0), cs_[1])[1])
         uN = sum(cs_[g].share * sum(P[g].mass[st .=== :N]) for g in 1:2) / sum(cs_[g].share * sum(P[g].mass) for g in 1:2)
         u = u - uN
     end
