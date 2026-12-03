@@ -4,11 +4,10 @@ A quarterly heterogeneous-agent model of household wellbeing in France, Germany 
 
 Households save in one liquid asset, lose and find work, and draw benefits as each country's rules pay them, quarter by quarter. Beside material living standards (G, gain), three dimensions of wellbeing can be switched on: social participation (S), agency (A: dread of losing one's job and job search) and environment (E: places by degree of urbanisation, and air quality). Switching a dimension off returns the model without it exactly, which is tested for every pair. Every parameter is a published estimate, fitted to a named moment, or a stated normalisation.
 
-The model began as my master's thesis (Conway 2020) and was rebuilt in 2026 on the Eurosystem Household Finance and Consumption Survey. Version 2.1 is the finished release.
+The model began as my master's thesis (Conway 2020) and was rebuilt in 2026 on the Eurosystem Household Finance and Consumption Survey. Version 2.1 is the current release.
 
 - **Model note:** [`paper/sage_v2_note.pdf`](paper/sage_v2_note.pdf), with every parameter, target, test and limit. A shorter summary is [`paper/sage_v2_summary.pdf`](paper/sage_v2_summary.pdf).
 - **Results:** [`results/`](results/), every table of the note as a CSV file.
-- **Explorer:** an interactive page with the switches, at [alessandroconway.com/portfolio/sage](https://alessandroconway.com/portfolio/sage/).
 
 ## What the model shows
 
@@ -29,7 +28,7 @@ julia --project=SAGE_Bewley/scripts/run_env SAGE_Bewley/scripts/probe_reduction.
 
 The second line is the quick check that runs on every push: with S off, the participation solver must reproduce the base model to 1e-6. It takes about a minute.
 
-A full configuration takes from half an hour (G) to most of a day (G+S+A with places), more than a laptop should carry. The repository is public, so a fork can run everything on GitHub's free runners from the Actions tab:
+A full configuration takes from half an hour (G) to most of a day (G+S+A with places), more than a laptop should carry. The repository is public, so a fork can run everything on GitHub's free runners from the Actions tab. Full G+S+A scenario runs for France and Italy exceed the six hours a free runner allows, while calibrations, G+A scenarios and the staged places runs fit:
 
 | What | Workflow | Inputs |
 |---|---|---|

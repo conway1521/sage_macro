@@ -85,6 +85,11 @@ function account_terms(code, cfg, c, r, Q)
         xall = msum(:xmass, trues(length(em))) / msum(:mass, trues(length(em)))
         xE = msum(:xmass, em) / msum(:mass, em); xO = msum(:xmass, .!em) / msum(:mass, .!em)
         row!("dread", "A  dread of a change of status", pts(xall), xall, @sprintf("%.4f of consumption in work, %.4f out of work", xE, xO))
+        # the same, split by status: each status's equivalent converted as the total is, times its share of households
+        # (the sum differs a little from the total row because the conversion is concave)
+        shE = sum(cs_[g_].share * sum(P[g_].mass[em]) for g_ in 1:2) / sum(cs_[g_].share * sum(P[g_].mass) for g_ in 1:2)
+        row!("dread_in_work", "     of which in work", shE * pts(xE), shE * xE, @sprintf("%.4f of consumption, on %.4f of households", xE, shE))
+        row!("dread_out_of_work", "     of which out of work", (1 - shE) * pts(xO), (1 - shE) * xO, @sprintf("%.4f of consumption, on %.4f of households", xO, 1 - shE))
     end
     row!("unemployed_beyond_income", "A  out of work beyond income", -u * g, u * shr(g), @sprintf("gap %.2f points a person (ESS); at 0.8: %.4f per head", g, -u * 0.8))
     if Q

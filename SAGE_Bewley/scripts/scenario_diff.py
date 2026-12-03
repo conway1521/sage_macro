@@ -16,6 +16,8 @@ import math
 import re
 import sys
 
+BY = 1.96105  # the Green Book bridge of wellbeing_terms.jl: points = BY * log(1 - share of consumption lost)
+
 PAT = re.compile(r"RESULT (\S+) (\S+)\s*$")
 
 TERMS = [  # key, label, nested (a part of the line above, not added to it)
@@ -72,6 +74,21 @@ def ce(dw, vc, gamma):
     return x ** (1 / (1 - gamma)) - 1 if x > 0 else math.nan
 
 
+def pts(x):
+    """A share of consumption lost, in life-satisfaction points (`pts` in wellbeing_terms.jl)."""
+    return BY * math.log(1 - x) if x < 1 else math.nan
+
+
+def dread_split(d):
+    """Dread's points per head and year in work and out of work: each status's consumption equivalent, converted
+    as the total is, times that status's share of households. Their sum differs a little from the total because the
+    conversion is concave."""
+    need = ["dread_ce_in_work", "dread_ce_out_of_work", "employed_share", "out_of_work_share"]
+    if any(k not in d for k in need):
+        return math.nan, math.nan
+    return d["employed_share"] * pts(d["dread_ce_in_work"]), d["out_of_work_share"] * pts(d["dread_ce_out_of_work"])
+
+
 def fmt(x, w=11, p=6):
     return f"{x:{w}.{p}f}" if isinstance(x, float) and not math.isnan(x) else f"{'n/a':>{w}}"
 
@@ -103,6 +120,8 @@ def welfare(b, s):
     rest_s = s["welfare_V"] - s["welfare_Vc"] - s["welfare_Ve"] - s["welfare_Vb"] - s["welfare_Vd"] - s["welfare_Vk"]
     print("\nconsumption-equivalent welfare, scenario against base (share of consumption; decision utility, steady states)")
     print(f"  {'total':<30}{fmt(ce(s['welfare_V'] - b['welfare_V'], vc, g), 11, 6)}")
+    if all(k in d for d in (b, s) for k in ("welfare_Vd",)):
+        print(f"  {'total without dread':<30}{fmt(ce((s['welfare_V'] - s['welfare_Vd']) - (b['welfare_V'] - b['welfare_Vd']), vc, g), 11, 6)}")
     for name, key in (("consumption", "Vc"), ("time", "Ve"), ("belonging", "Vb"), ("dread", "Vd"), ("search", "Vk")):
         k = "welfare_" + key
         if k in b and k in s:
@@ -139,6 +158,14 @@ def main(argv):
         print(f"  {'':<52}{'base':>11}{'scenario':>11}{'difference':>11}")
         for k, label, nested in TERMS:
             line(label, b, s, "term_" + k + "_points")
+            if k == "dread":
+                (bi, bo), (si, so) = dread_split(b), dread_split(s)
+                if not math.isnan(bi + si):
+                    for lab, x, y in (("   of which in work", bi, si), ("   of which out of work", bo, so)):
+                        print(f"  {lab:<52}{fmt(x)}{fmt(y)}{fmt(y - x)}")
+                    rb = b.get("term_dread_points", math.nan) - bi - bo
+                    rs = s.get("term_dread_points", math.nan) - si - so
+                    print(f"  {'   residual of the split':<52}{fmt(rb)}{fmt(rs)}{fmt(rs - rb)}")
         print("\nthe same as a share of consumption")
         for k, label, nested in TERMS:
             line(label, b, s, "term_" + k + "_share")
