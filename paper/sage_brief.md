@@ -1,0 +1,116 @@
+---
+title: "SAGE: wellbeing inside a calibrated household economy"
+subtitle: "A brief for researchers in wellbeing and beyond-GDP measurement"
+author: "Alessandro Conway"
+date: "December 2026"
+geometry: margin=2.5cm
+fontsize: 11pt
+linestretch: 1.15
+---
+
+# Why this model
+
+Economic policy and economic life shape wellbeing well beyond income. The beyond-GDP literature documents this at length, and the SAGE framework of Lima de Miranda and Snower (2020) organises it in four dimensions: solidarity, agency, gain and environment. Yet the models used to inform economic policy still count welfare as consumption and leisure, and price everything else at zero. A recession in such a model costs what it takes from spending, and a reform is judged on what it adds to it.
+
+I set out to build something in between: a model mainstream enough to be tested, used and accepted by economists, whose households nonetheless care about and respond to more than consumption and leisure. It began as my master's thesis at Oxford (Conway 2020), and I rebuilt it in 2026 on the Eurosystem Household Finance and Consumption Survey (HFCS), with current numerical methods and open code.
+
+# What it is
+
+SAGE is a heterogeneous-household economy with one liquid asset and a quarterly period, calibrated separately to France, Germany and Italy. Households save, lose and find work, and draw unemployment benefits as each country's rules pay them, month by month until entitlement runs out (OECD TaxBEN). Unemployment lasts as long as the Labour Force Survey says it does, and households choose how hard to look for work. Each country has its own income inequality, its own share of households living hand to mouth, its own labour market and its own benefit system. Every parameter is a published estimate, fitted to a named moment, or a stated normalisation.
+
+Beside material living standards (gain, G), three dimensions can be switched on: social participation (S), agency (A) and environment (E). They are written as modules, so that the model with all four on is one economy, and switching any of them off returns the standard model exactly, which I test for every pair.
+
+# Two ledgers: what people choose and what they experience
+
+In a standard model the same thing drives choices and measures welfare. Households in SAGE still maximise their utility, which is what makes the model testable, but they care about more, and the model keeps a second ledger of what people experience, measured in points of life satisfaction on the 0 to 10 scale. Some economic forces reach both ledgers and some only the second. Each dimension is a channel through which the economy reaches wellbeing.
+
+| | Economic force | Does it change what people do? | What it costs or adds in wellbeing |
+|---|---|---|---|
+| G | Losing one's job, and for how long | Through income only | The life-satisfaction gap of the unemployed and inactive beyond lost income (European Social Survey) |
+| A | The risk of losing one's job next year | Yes: households save more and search harder | Dread, felt by everyone in work (Kőszegi and Rabin's anticipation, at Pagel's estimated weight) |
+| S | Time, income and whether others take part | Yes: taking part is a choice that rises with others' participation | The value of taking part (Meier and Stutzer 2008) |
+| E | Where one lives: access to work, commuting, air | Yes through work and commuting, no through air | Air quality (PM2.5 against the WHO guideline) |
+
+The agency channel shows most clearly that wellbeing changes behaviour. In Germany, the fear of losing one's job is what keeps households holding precautionary buffers. Take dread out of their choices, with every other parameter held, and the share living hand to mouth rises from 0.26 to 0.44, and unemployment from 9.8 to 10.9 per cent, which in my view reflects weaker search once the coming year no longer weighs on their choices. In other words, an emotional cost of the economy reshapes saving and job search, which a model of consumption and leisure alone cannot show.
+
+# What a shock means for wellbeing
+
+I ran two scenarios against the calibrated economy of each country: a 25 per cent rise in the risk of losing one's job, and a 10 per cent rise in unemployment benefits. Both use the model with gain and agency on (G+A), and each compares two steady states at a fixed interest rate and fixed wages. Social participation barely enters these questions. In Germany, where I also ran the full G+S+A model, every result below moves by less than five per cent with S on, and the value of taking part changes by less than a ten-thousandth of a point.
+
+| | France | Germany | Italy |
+|---|---|---|---|
+| **Risk of job loss up 25 per cent** | | | |
+| Unemployment rate, percentage points | +1.6 | +0.6 | +1.6 |
+| Consumption per head | −1.2% | −0.3% | −1.1% |
+| Lost consumption, in WELLBYs | −0.023 | −0.006 | −0.022 |
+| Dread | −0.009 | −0.003 | −0.007 |
+| Out of work, beyond income | −0.016 | −0.006 | −0.017 |
+| Standard welfare (consumption equivalent) | −1.7% | −0.6% | −2.2% |
+| **Unemployment benefits up 10 per cent** | | | |
+| Unemployment rate, percentage points | +0.2 | +0.1 | +0.2 |
+| Consumption of those out of work | +3.8% | +1.8% | +3.3% |
+| Consumption, in WELLBYs, before financing | +0.004 | +0.001 | +0.004 |
+| Dread | +0.009 | +0.007 | +0.005 |
+| Out of work, beyond income | −0.002 | −0.001 | −0.002 |
+| Cost of financing, in WELLBYs | −0.008 | −0.003 | −0.006 |
+| Standard welfare, before financing | +0.35% | +0.41% | +0.59% |
+
+*Points of life satisfaction per head and year unless stated. Consumption converts to WELLBYs through the Green Book's coefficient on log income (HM Treasury 2021). The financing cost is the extra outlay at the baseline tax, taken from everyone's consumption, and is a first-round figure. France holds dread in wellbeing only, so its standard welfare excludes it.*
+
+When job loss becomes more likely, the costs beyond income are about as large as the loss of consumption. In France, dread and the gap of those out of work together cost 0.025 points per head against 0.023 for lost consumption, and the proportions in Italy and Germany are similar. Added up, with the caveat set out below, a model of consumption alone would therefore miss about half the wellbeing cost of greater insecurity. Dread carries a large part of it because it falls on everyone still in work, who are the great majority.
+
+More generous benefits show the same channel from the other side. Their largest gain in wellbeing comes from lower dread among people in work, which exceeds the cost of financing in France and Germany and nearly matches it in Italy. The gap of those out of work widens slightly, since spells lengthen by about a third of a month. In Germany, where dread shapes choices, households also hold smaller buffers once benefits rise, and the hand-to-mouth share goes up by four percentage points. Since the model overstates what benefits are worth as insurance (see the limits), I read these numbers as the size and direction of each channel, and not as the case for a reform.
+
+# How to read the switches
+
+The switches answer two different questions. Comparing configurations, each recalibrated to the same data, shows what a dimension explains: the hand-to-mouth share barely moves, by construction, since every configuration is fitted to it. Removing a dimension at fixed parameters, as in the German example above, shows what it does: it is a decomposition of mechanisms, in the way Kaplan, Moll and Violante (2018) split the effect of monetary policy into direct and indirect channels. The full model is a country's picture, and the switches show how much of a result comes from each channel. I do not claim that wellbeing has exactly these four dimensions. The model takes the SAGE framework as a lens and asks what the data imply about each dimension, and what a policy does through it.
+
+# Adding it up
+
+The account reports each term on its own, in points per head and per year, so that one point for one person over a year is one WELLBY. It can be added up in two ways. Summed in WELLBYs, each term counts by how much it moves life satisfaction, with the caveat that among the jobless dread may overlap with their measured gap. Weighted by what people say matters to them, using the per-country weights of the OECD Better Life Index's users (February 2024, about 17,000 users each in France and Germany and 6,000 in Italy), the sum moves by at most a tenth, since users weight the eleven topics nearly equally.
+
+The comparison carries a finding of its own. Better Life Index users rank community tenth of eleven topics in all three countries, and civic engagement last. Yet in the World Happiness Report's analysis across countries (Helliwell and co-authors 2025), the share of people with someone to count on is among the strongest predictors of national life satisfaction. What people say matters and what moves their wellbeing disagree most on social life, which is the gap between the two ledgers again, this time in survey data.
+
+# Why one asset is enough for these questions
+
+Economies with one asset and uninsured households are the standard tool for questions of precaution, unemployment insurance and inequality in buffers. Aiyagari (1994) and Huggett (1993) set out the class, Hansen and İmrohoroğlu (1992) used it to design unemployment insurance with moral hazard, Krusell, Mukoyama and Şahin (2010) placed it in a labour market with matching, and McKay, Nakamura and Steinsson (2016) built a widely used model of monetary policy on it. Calibrated to liquid wealth, as SAGE is, such models produce spending responses of about the right size (Kaplan and Violante 2022). A second, illiquid asset matters mainly for households with housing or pension wealth and little cash, and for the size of spending in the first year. It would sharpen the model and is a natural extension, but the questions here, insecurity, buffers against job loss and participation, sit within the one-asset model's home ground.
+
+# Limits
+
+The model is in partial equilibrium: the interest rate is the measured real return on deposits, held fixed as the three countries share a monetary policy, and wages are fixed. Scenarios are comparisons of steady states, not paths over time. Spending out of a windfall within twelve months is above the survey in France and Germany, and the fall in consumption on job loss is four to five times the Swedish register benchmark, so the model overstates what benefits are worth as insurance, while it understates how much of the search response comes from cash on hand. Its welfare effects of benefit reforms are therefore illustrations of mechanisms. Dread, the model's most original term, is uncertain by about a factor of two: it halves if households look one quarter ahead and not a year. The model's own value of taking part lies above the evidence, by about seven times in Germany. France cannot carry dread in its choices and holds it in wellbeing only. The model note states each limit with its evidence.
+
+# Using it
+
+The code, the model note and every table are public at github.com/conway1521/sage_macro, under the MIT licence, and a fork can run any configuration on GitHub's free runners. For researchers in wellbeing, the model offers three things: what-if questions answered in WELLBYs channel by channel, the distribution of costs across education, place and buffers, and a measured cost of insecurity among people in work. It is not a forecasting tool, and extending it to a new country requires HFCS targets and some days of computing.
+
+*This brief uses data from the Eurosystem Household Finance and Consumption Survey. Results are aggregates, and cells with fewer than 30 unweighted households are suppressed.*
+
+# References
+
+Aiyagari, S. R. (1994). Uninsured idiosyncratic risk and aggregate saving. *Quarterly Journal of Economics* 109(3), 659-684.
+
+Conway, A. (2020). Wellbeing and macroeconomics: a SAGE approach. Master's thesis, University of Oxford.
+
+Hansen, G. D. and İmrohoroğlu, A. (1992). The role of unemployment insurance in an economy with liquidity constraints and moral hazard. *Journal of Political Economy* 100(1), 118-142.
+
+Helliwell, J. F., Layard, R., Sachs, J. D., De Neve, J.-E., Aknin, L. B. and Wang, S. (eds.) (2025). *World Happiness Report 2025*. Wellbeing Research Centre, University of Oxford.
+
+HM Treasury (2021). *Wellbeing guidance for appraisal: supplementary Green Book guidance*. London: HM Treasury.
+
+Huggett, M. (1993). The risk-free rate in heterogeneous-agent incomplete-insurance economies. *Journal of Economic Dynamics and Control* 17(5-6), 953-969.
+
+Kaplan, G., Moll, B. and Violante, G. L. (2018). Monetary policy according to HANK. *American Economic Review* 108(3), 697-743.
+
+Kaplan, G. and Violante, G. L. (2022). The marginal propensity to consume in heterogeneous agent models. *Annual Review of Economics* 14, 747-775.
+
+Kőszegi, B. and Rabin, M. (2009). Reference-dependent consumption plans. *American Economic Review* 99(3), 909-936.
+
+Krusell, P., Mukoyama, T. and Şahin, A. (2010). Labour-market matching with precautionary savings and aggregate fluctuations. *Review of Economic Studies* 77(4), 1477-1507.
+
+Lima de Miranda, K. and Snower, D. J. (2020). Recoupling economic and social prosperity. *Global Perspectives* 1(1), 11867.
+
+McKay, A., Nakamura, E. and Steinsson, J. (2016). The power of forward guidance revisited. *American Economic Review* 106(10), 3133-3158.
+
+Meier, S. and Stutzer, A. (2008). Is volunteering rewarding in itself? *Economica* 75(297), 39-59.
+
+Pagel, M. (2017). Expectations-based reference-dependent life-cycle consumption. *Review of Economic Studies* 84(2), 885-934.
