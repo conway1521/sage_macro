@@ -112,7 +112,9 @@ def welfare(b, s):
         kv, kc = f"welfare_cell{c}_V", f"welfare_cell{c}_Vc"
         if all(k in d for d in (b, s) for k in (kv, kc)):
             print(f"  {'  cell ' + str(c):<30}{fmt(ce(s[kv] - b[kv], b[kc], g), 11, 6)}")
-    for c, name in ((1, "in work today"), (2, "out of work today")):
+    # by status: each economy averaged over its own population in that status, so a change in who is out of work
+    # (more recent job losers, fewer long-term inactive) moves these lines without anyone being better off
+    for c, name in ((1, "in work today (own mix)"), (2, "out of work today (own mix)")):
         kv, kc = f"welfare_status{c}_V", f"welfare_status{c}_Vc"
         if all(k in d for d in (b, s) for k in (kv, kc)):
             print(f"  {'  ' + name:<30}{fmt(ce(s[kv] - b[kv], b[kc], g), 11, 6)}")

@@ -27,7 +27,7 @@ In a standard model the same thing drives choices and measures welfare. Househol
 | | Economic force | Does it change what people do? | What it costs or adds in wellbeing |
 |---|---|---|---|
 | G | Losing one's job, and for how long | Through income only | The life-satisfaction gap of the unemployed and inactive beyond lost income (European Social Survey) |
-| A | The risk of losing one's job next year | Yes: households save more and search harder | Dread, felt by everyone in work (Kőszegi and Rabin's anticipation, at Pagel's estimated weight) |
+| A | The risk of losing one's job next year | Yes: households save more and search harder | Dread, felt in work and more sharply out of work (Kőszegi and Rabin's anticipation, at Pagel's estimated weight) |
 | S | Time, income and whether others take part | Yes: taking part is a choice that rises with others' participation | The value of taking part (Meier and Stutzer 2008) |
 | E | Where one lives: access to work, commuting, air | Yes through work and commuting, no through air | Air quality (PM2.5 against the WHO guideline) |
 
@@ -35,7 +35,7 @@ The agency channel shows most clearly that wellbeing changes behaviour. In Germa
 
 # What a shock means for wellbeing
 
-I ran two scenarios against the calibrated economy of each country: a 25 per cent rise in the risk of losing one's job, and a 10 per cent rise in unemployment benefits. Both use the model with gain and agency on (G+A), and each compares two steady states at a fixed interest rate and fixed wages. Social participation barely enters these questions. In Germany, where I also ran the full G+S+A model, every result below moves by less than five per cent with S on, and the value of taking part changes by less than a ten-thousandth of a point.
+I ran two scenarios against the calibrated economy of each country: a 25 per cent rise in the risk of losing one's job, and a 10 per cent rise in unemployment benefits. Both use the model with gain and agency on (G+A), and each compares two steady states at a fixed interest rate and fixed wages. Social participation barely enters these questions. In Germany, where I also ran the full G+S+A model, every result below moves by at most six per cent with S on, none of the rounded figures changes, and the value of taking part changes by less than a ten-thousandth of a point.
 
 | | France | Germany | Italy |
 |---|---|---|---|
@@ -45,7 +45,8 @@ I ran two scenarios against the calibrated economy of each country: a 25 per cen
 | Lost consumption, in WELLBYs | −0.023 | −0.006 | −0.022 |
 | Dread | −0.009 | −0.003 | −0.007 |
 | Out of work, beyond income | −0.016 | −0.006 | −0.017 |
-| Standard welfare (consumption equivalent) | −1.7% | −0.6% | −2.2% |
+| Cost of financing the extra benefits, in WELLBYs | −0.015 | −0.004 | −0.010 |
+| Standard welfare (consumption equivalent), before financing | −1.7% | −0.6% | −2.2% |
 | **Unemployment benefits up 10 per cent** | | | |
 | Unemployment rate, percentage points | +0.2 | +0.1 | +0.2 |
 | Consumption of those out of work | +3.8% | +1.8% | +3.3% |
@@ -55,11 +56,11 @@ I ran two scenarios against the calibrated economy of each country: a 25 per cen
 | Cost of financing, in WELLBYs | −0.008 | −0.003 | −0.006 |
 | Standard welfare, before financing | +0.35% | +0.41% | +0.59% |
 
-*Points of life satisfaction per head and year unless stated. Consumption converts to WELLBYs through the Green Book's coefficient on log income (HM Treasury 2021). The financing cost is the extra outlay at the baseline tax, taken from everyone's consumption, and is a first-round figure. France holds dread in wellbeing only, so its standard welfare excludes it.*
+*Points of life satisfaction per head and year unless stated. Consumption converts to WELLBYs through the Green Book's coefficient on log income (HM Treasury 2021), applied to average consumption. In both scenarios the financing cost is the extra outlay on benefits at the baseline tax, taken from everyone's consumption, and is a first-round figure. France holds dread in wellbeing only, so its standard welfare excludes it.*
 
-When job loss becomes more likely, the costs beyond income are about as large as the loss of consumption. In France, dread and the gap of those out of work together cost 0.025 points per head against 0.023 for lost consumption, and the proportions in Italy and Germany are similar. Added up, with the caveat set out below, a model of consumption alone would therefore miss about half the wellbeing cost of greater insecurity. Dread carries a large part of it because it falls on everyone still in work, who are the great majority.
+When job loss becomes more likely, the costs beyond income are of the same order as the material loss. In France, dread and the gap of those out of work together cost 0.025 points per head, against 0.023 for lost consumption and a further 0.015 for paying the extra benefits. More than half of the rise in dread, however, comes from the larger number of people out of work, whose dread may already be part of their measured gap. Counting only the dread of people in work, the terms beyond income make up 34 to 43 per cent of the total cost across the three countries, and counting all of it, 40 to 47 per cent. In other words, a model of consumption alone would miss between a third and a half of the wellbeing cost of greater insecurity.
 
-More generous benefits show the same channel from the other side. Their largest gain in wellbeing comes from lower dread among people in work, which exceeds the cost of financing in France and Germany and nearly matches it in Italy. The gap of those out of work widens slightly, since spells lengthen by about a third of a month. In Germany, where dread shapes choices, households also hold smaller buffers once benefits rise, and the hand-to-mouth share goes up by four percentage points. Since the model overstates what benefits are worth as insurance (see the limits), I read these numbers as the size and direction of each channel, and not as the case for a reform.
+More generous benefits show the same channel from the other side. Their largest gain in wellbeing comes from lower dread among people in work, which exceeds the cost of financing in France and Germany and nearly matches it in Italy. The gap of those out of work widens slightly, since spells lengthen by about a third of a month. In Germany, where dread does most to shape choices, households also hold smaller buffers once benefits rise, and the hand-to-mouth share goes up by four percentage points. Dread is anticipation of the fall in consumption on job loss, which the model overstates, so in my view this gain is overstated too, and the model overstates what benefits are worth as insurance more generally (see the limits). I read these numbers as the size and direction of each channel, and not as the case for a reform.
 
 # How to read the switches
 
@@ -77,7 +78,7 @@ Economies with one asset and uninsured households are the standard tool for ques
 
 # Limits
 
-The model is in partial equilibrium: the interest rate is the measured real return on deposits, held fixed as the three countries share a monetary policy, and wages are fixed. Scenarios are comparisons of steady states, not paths over time. Spending out of a windfall within twelve months is above the survey in France and Germany, and the fall in consumption on job loss is four to five times the Swedish register benchmark, so the model overstates what benefits are worth as insurance, while it understates how much of the search response comes from cash on hand. Its welfare effects of benefit reforms are therefore illustrations of mechanisms. Dread, the model's most original term, is uncertain by about a factor of two: it halves if households look one quarter ahead and not a year. The model's own value of taking part lies above the evidence, by about seven times in Germany. France cannot carry dread in its choices and holds it in wellbeing only. The model note states each limit with its evidence.
+The model is in partial equilibrium: the interest rate is the measured real return on deposits, held fixed as the three countries share a monetary policy, and wages are fixed. Scenarios are comparisons of steady states, not paths over time. Spending out of a windfall within twelve months is above the survey in France and Germany, and the fall in consumption on job loss is four to five times the Swedish register benchmark, so the model overstates what benefits are worth as insurance, while it understates how much of the search response comes from cash on hand. Its welfare effects of benefit reforms are therefore illustrations of mechanisms. Dread, the model's most original term, is uncertain by about a factor of two: it halves if households look one quarter ahead and not a year. Since it anticipates the fall in consumption on job loss, it is likely too large for the same reason as the insurance value. The model's own value of taking part lies above the evidence, by about seven times in Germany. France cannot carry dread in its choices and holds it in wellbeing only. The model note states each limit with its evidence.
 
 # Using it
 
