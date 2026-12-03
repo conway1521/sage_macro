@@ -29,7 +29,7 @@ In a standard model the same thing drives choices and measures welfare. Househol
 | G | Losing one's job, and for how long | Through income only | The life-satisfaction gap of the unemployed and inactive beyond lost income (European Social Survey) |
 | A | The risk of losing one's job next year | Yes: households save more and search harder | Dread, felt in work and more sharply out of work (Kőszegi and Rabin's anticipation, at Pagel's estimated weight) |
 | S | Time, income and whether others take part | Yes: taking part is a choice that rises with others' participation | The value of taking part (Meier and Stutzer 2008) |
-| E | Where one lives: access to work, commuting, air | Yes through work and commuting, no through air | Air quality (PM2.5 against the WHO guideline) |
+| E | Where one lives: access to work, commuting, air | Yes through work and commuting, no through air | Air quality (PM2.5 against the WHO guideline) and commuting (Stutzer and Frey 2008) |
 
 The agency channel shows most clearly that wellbeing changes behaviour. In Germany, the fear of losing one's job is what keeps households holding precautionary buffers. Take dread out of their choices, with every other parameter held, and the share living hand to mouth rises from 0.26 to 0.44, and unemployment from 9.8 to 10.9 per cent, which in my view reflects weaker search once the coming year no longer weighs on their choices. In other words, an emotional cost of the economy reshapes saving and job search, which a model of consumption and leisure alone cannot show.
 
@@ -68,6 +68,16 @@ More generous benefits show the same channel from the other side. At the model's
 
 The household model adds three things to a calculation that multiplies the measured gap of the jobless by the rise in unemployment. It produces the rise in unemployment itself, through the search households choose as their buffers and benefits change. It spreads the loss of consumption across households according to their buffers, so that those close to hand to mouth lose most. It also prices the extra benefits against everyone's consumption. The gap itself comes from survey data and is not modelled.
 
+## Place, commuting and community
+
+I ran the same two scenarios separately for cities, towns and suburbs, and rural areas, with E on. Summed with population weights, the three places reproduce the national results to within a tenth of a percentage point of unemployment and a thousandth of a point of dread. In France and Italy a higher risk of job loss costs about the same per head in every type of place, within a fifth, with rural Italy hit hardest. In Germany dread rises about equally everywhere, but the cities lose about twice as much per head as rural areas in consumption and in the gap of those out of work, because the model's German cities start from an unemployment rate of 3.8 per cent against 1.7 in rural areas, so the same rise in risk reaches more people.
+
+Commuting is the largest environmental term I can measure. At the fixed-effects estimate of Stutzer and Frey (2008) and Eurostat's commuting times by type of place, it costs 0.10, 0.11 and 0.09 points per head in France, Germany and Italy, more than air quality in France and Germany. I treat it as an upper bound, since the estimate does not hold income constant. When job loss becomes more likely, fewer people commute and the term improves by 0.001 to 0.003 points, but the measured gap of the jobless already nets out the commute they no longer make, so I report that change and do not add it.
+
+Local labour markets also give an outside check on dread in work. Clark, Knabe and Rätzel (2010) estimate how much a higher local unemployment rate lowers the life satisfaction of people in work. Applied to the rise in unemployment, their estimate gives 0.006, 0.002 and 0.007 points per head, above the model's dread in work at full size. The model's in-work dread is therefore not too large on this evidence, even though it anticipates too large a fall in consumption. With this estimate in place of dread in work, the terms beyond income make up 37 to 46 per cent of the cost of greater insecurity, within the range above. The estimate cannot value more generous benefits, since it sees only the unemployment rate.
+
+Social participation needed its own scenario. Weakening the community fabric by 10 per cent lowers participation by 1.2, 1.4 and 0.8 percentage points and costs 0.0008, 0.0010 and 0.0005 points per head, while consumption, unemployment and buffers do not move at the sixth decimal. In the model, taking part draws on time and on others' participation, and the participation of people out of work is set at its measured ratio to that of people in work, so S neither amplifies labour-market shocks nor absorbs them. This is why it barely entered the scenarios above. In choices, the same loss is worth 0.07, 0.35 and 0.08 per cent of consumption, about two to seven times its value in the account, which is the gap on taking part noted in the limits.
+
 # How to read the switches
 
 The switches answer two different questions. Comparing configurations, each recalibrated to the same data, shows what a dimension explains: the hand-to-mouth share barely moves, by construction, since every configuration is fitted to it. Removing a dimension at fixed parameters, as in the German example above, shows what it does: it is a decomposition of mechanisms, in the way Kaplan, Moll and Violante (2018) split the effect of monetary policy into direct and indirect channels. The full model is a country's picture, and the switches show how much of a result comes from each channel. I do not claim that wellbeing has exactly these four dimensions. The model takes the SAGE framework as a lens and asks what the data imply about each dimension, and what a policy does through it.
@@ -96,6 +106,8 @@ The code, the model note and every table are public at github.com/conway1521/sag
 
 Aiyagari, S. R. (1994). Uninsured idiosyncratic risk and aggregate saving. *Quarterly Journal of Economics* 109(3), 659-684.
 
+Clark, A. E., Knabe, A. and Rätzel, S. (2010). Boon or bane? Others' unemployment, well-being and job insecurity. *Labour Economics* 17(1), 52-61.
+
 Conway, A. (2020). Wellbeing and macroeconomics: a SAGE approach. Master's thesis, University of Oxford.
 
 Hansen, G. D. and İmrohoroğlu, A. (1992). The role of unemployment insurance in an economy with liquidity constraints and moral hazard. *Journal of Political Economy* 100(1), 118-142.
@@ -121,3 +133,5 @@ McKay, A., Nakamura, E. and Steinsson, J. (2016). The power of forward guidance 
 Meier, S. and Stutzer, A. (2008). Is volunteering rewarding in itself? *Economica* 75(297), 39-59.
 
 Pagel, M. (2017). Expectations-based reference-dependent life-cycle consumption. *Review of Economic Studies* 84(2), 885-934.
+
+Stutzer, A. and Frey, B. S. (2008). Stress that doesn't pay: the commuting paradox. *Scandinavian Journal of Economics* 110(2), 339-366.

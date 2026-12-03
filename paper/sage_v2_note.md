@@ -134,8 +134,9 @@ Version 1's account is kept, with one correction. Version 1's long-term state he
 | of which job search, within the unemployed's term | -0.010 | -0.003 | -0.016 |
 | taking part (G+S, Meier and Stutzer 2008) | +0.016 | +0.019 | +0.009 |
 | air quality | -0.049 | -0.058 | -0.103 |
+| commuting (Stutzer and Frey 2008, upper bound) | -0.10 | -0.11 | -0.09 |
 
-The cost of being out of work falls by a third to a half against version 1, most in Germany, where most jobless households are inactive. Dread roughly doubles in Germany, since it now covers the year's lottery at its full size. With the coming quarter's lottery instead, every parameter held, it is -0.026 in Germany and -0.018 in Italy, about half, and Germany's returns to version 1's -0.028. The horizon is therefore what doubles dread. Pagel's weight is estimated at an annual period, which supports the year's lottery, but the quarter's is a defensible alternative and I report both. Among those out of work, dread may overlap with the life-satisfaction gap of the unemployed, which is measured on people who already feel it. Among those in work there is no such overlap, and there dread is 0.012, 0.014 and 0.007 of consumption in France, Germany and Italy. Job search accounts for about a fifth of the unemployed's measured gap in Italy, a seventh in France and a tenth in Germany. At a curvature of 0.35 these shares were two thirds, two fifths and a quarter, since a steeper cost reaches the same exits at a smaller cost in wellbeing, and the unemployed's whole term moved by at most 0.002. The model's own value of belonging is 0.10, 0.54 and 0.17 points a participant against the evidence's 0.055 to 0.081, close in France and Italy and about seven times it in Germany, as in version 1. With all three dimensions on, the terms barely move: in G+S+A every A term lies within 1 per cent of its G+A value, taking part stays at +0.016, +0.019 and +0.009, and G+A's search costs give exits within about 3 per cent of the targets.
+The cost of being out of work falls by a third to a half against version 1, most in Germany, where most jobless households are inactive. Dread roughly doubles in Germany, since it now covers the year's lottery at its full size. With the coming quarter's lottery instead, every parameter held, it is -0.026 in Germany and -0.018 in Italy, about half, and Germany's returns to version 1's -0.028. The horizon is therefore what doubles dread. Pagel's weight is estimated at an annual period, which supports the year's lottery, but the quarter's is a defensible alternative and I report both. Among those out of work, dread may overlap with the life-satisfaction gap of the unemployed, which is measured on people who already feel it. Among those in work there is no such overlap, and there dread is 0.012, 0.014 and 0.007 of consumption in France, Germany and Italy. Job search accounts for about a fifth of the unemployed's measured gap in Italy, a seventh in France and a tenth in Germany. At a curvature of 0.35 these shares were two thirds, two fifths and a quarter, since a steeper cost reaches the same exits at a smaller cost in wellbeing, and the unemployed's whole term moved by at most 0.002. The model's own value of belonging is 0.10, 0.54 and 0.17 points a participant against the evidence's 0.055 to 0.081, close in France and Italy and about seven times it in Germany, as in version 1. Commuting is new to the account. It is the employed share times the loss at the mean one-way commute of those who commute, from Eurostat by type of place (`lfso_19plwk28`, 2019), at Stutzer and Frey's (2008) fixed-effects estimate, -0.0054 points a minute plus 0.000035 a minute squared (their Table 1, column 2). The estimate does not hold income constant, so the term is an upper bound. Households' choices see commuting only within the time cost of work, and the term enters no welfare measure, so nothing is counted twice. With all three dimensions on, the terms barely move: in G+S+A every A term lies within 1 per cent of its G+A value, taking part stays at +0.016, +0.019 and +0.009, and G+A's search costs give exits within about 3 per cent of the targets.
 
 ## 7.4 Exact switches
 
@@ -187,7 +188,7 @@ The two rows that split dread give each status's dread, converted to points as t
 | Dread, k = 0.5 | -0.018 | -0.020 | -0.013 |
 | Dread, k = k* | -0.009 | -0.007 | -0.005 |
 
-At k* dread is about a fifth of its size in France and about an eighth in Germany and Italy, so the full-gap figures in the account are an upper bound.
+At k* dread is about a fifth of its size in France and about an eighth in Germany and Italy, so the full-gap figures in the account are an upper bound. On in-work dread, however, outside evidence points the other way. Clark, Knabe and Rätzel (2010) estimate that a point of local unemployment lowers the life satisfaction of employed men by about 0.0095 points (GSOEP, fixed effects), with no clear effect for women. Applied to the employed and halved for women, it values the rise in unemployment of a 25 per cent higher risk of job loss at 0.006, 0.002 and 0.007 points per head, above the model's change in dread in work at k = 1 (0.004, 0.001 and 0.002). I read the shrunk figures as a lower bound for those out of work, whose gap may already hold their dread, and the full figures as plausible for those in work.
 
 # 8. Limits and open decisions
 
@@ -208,6 +209,8 @@ Ampudia, M., Cooper, R., Le Blanc, J. and Zhu, G. (2024). MPC heterogeneity and 
 Chetty, R. (2008). Moral hazard versus liquidity and optimal unemployment insurance. *Journal of Political Economy* 116(2), 173-234.
 
 Citino, L., Russ, K. and Scrutinio, V. (2026). Manipulation and selection in unemployment insurance. *Economic Journal*, 136(678), 2092-2130.
+
+Clark, A. E., Knabe, A. and Rätzel, S. (2010). Boon or bane? Others' unemployment, well-being and job insecurity. *Labour Economics* 17(1), 52-61.
 
 Cohen, J. P. and Ganong, P. (2026). Disemployment effects of unemployment insurance: a meta-analysis. *American Economic Review: Insights*, 8(1), 1-18.
 
@@ -258,5 +261,7 @@ Puterman, M. (1994). *Markov Decision Processes: Discrete Stochastic Dynamic Pro
 Schmieder, J., von Wachter, T. and Bender, S. (2012). The effects of extended unemployment insurance over the business cycle: evidence from regression discontinuity estimates over 20 years. *Quarterly Journal of Economics* 127(2), 701-752.
 
 Scrutinio, V. (2019). The medium-term effects of unemployment benefits. WorkINPS Paper 18 (working paper).
+
+Stutzer, A. and Frey, B. S. (2008). Stress that doesn't pay: the commuting paradox. *Scandinavian Journal of Economics* 110(2), 339-366.
 
 Sovera, A. (2026). Evaluating the impact of unemployment benefit reforms on career stability in Italy: evidence from a regression discontinuity analysis. *International Tax and Public Finance*, online first [volume and pages not yet assigned].

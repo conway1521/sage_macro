@@ -20,8 +20,10 @@
 #      WHO guideline of 5 micrograms (WHO 2021, a stated reference level), valued at 0.3% to 0.8% of income per
 #      microgram (Menz and Welsch 2010, applied to PM2.5, a stated transfer); the national figure and the range
 #      across TL2 regions. Households do not move in version 1, so this term changes no choice.
-#   E, commuting: already in the model as time (the time cost of each unit of work); Stutzer and Frey's (2008)
-#      0.20 points per hour each way is shown as a check on its size and NOT added (DIMENSIONS_SPEC.md, E).
+#   E, commuting: in households' choices only within the time cost of each unit of work. Version 1 shows Stutzer and
+#      Frey's (2008) 0.20 points per hour each way as a check on its size. The quarterly account (wellbeing_terms.jl) reports
+#      it as its own row of experienced wellbeing at the published fixed-effects estimate, an upper bound, which enters no
+#      welfare measure, so nothing is counted twice.
 #
 # Version 2 (third argument `q`, V3_START.md section 136): the calibrated quarterly economy (`quarterly_calibrated`),
 # solved once (no poverty thresholds, which the account does not use; a second pass would rebuild S's families). The

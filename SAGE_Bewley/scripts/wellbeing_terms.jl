@@ -121,16 +121,17 @@ function account_terms(code, cfg, c, r, Q; commute_min = nothing)
     row!("air_quality", "E  air quality (PM2.5 above 5)", pts(ex * 0.0055), ex * 0.0055,
          @sprintf("%.1f µg/m³ in %d; 0.3%% to 0.8%%: %.4f to %.4f points; regions %.1f to %.1f µg/m³ (%d)", pm.national, pm.year,
                   pts(ex * 0.003), pts(ex * 0.008), pm.lo, pm.hi, pm.n))
-    # E, commuting (Stutzer and Frey 2008, Scandinavian Journal of Economics 110(2), 339-366, fixed-effects estimate,
-    # Table 1 column 2 of the IZA discussion paper 1278 version, life satisfaction 0 to 10): the change in satisfaction from
-    # a one-way commute of m minutes is dU(m) = -0.0037 m + 0.000016 m^2. The paper leaves income out of the regression, and
+    # E, commuting (Stutzer and Frey 2008, Scandinavian Journal of Economics 110(2), 339-366, GSOEP 1985-2003 with individual
+    # fixed effects, Table 1 column 2 of the published version, life satisfaction 0 to 10): the change in satisfaction from
+    # a one-way commute of m minutes is dU(m) = -0.0054 m + 0.000035 m^2 (one hour: -0.200). The working-paper version (IZA
+    # discussion paper 1278) gave -0.0037 m + 0.000016 m^2 on a shorter panel. The paper leaves income out of the regression, and
     # British fixed-effects evidence is weaker, so the term is an upper bound on the cost. It is the employed share times the
     # loss at the mean commute, converted to a share of consumption by the same inverse bridge as the other rows. Under a
     # job-loss scenario it moves only because fewer people commute. The ESS gap of the unemployed is measured against people
     # in work who already bear their commute, so its change under job loss is within the gap: it is reported, not added.
     cm = commute_min === nothing ? commute_minutes(code) : Float64(commute_min)
     if isfinite(cm)
-        gc = 0.0037 * cm - 0.000016 * cm^2          # minus dU(m): the points lost per person in work
+        gc = 0.0054 * cm - 0.000035 * cm^2          # minus dU(m): the points lost per person in work
         shE_c = 1 - r.unemployment                  # the employed share of households
         row!("commuting", "E  commuting (Stutzer and Frey 2008)", -shE_c * gc, shE_c * shr(gc),
              @sprintf("%.1f minutes one way, %.3f points a person in work, on %.4f of households (upper bound)", cm, gc, shE_c))
