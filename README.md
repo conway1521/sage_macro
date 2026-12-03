@@ -12,7 +12,7 @@ The model began as my master's thesis (Conway 2020) and was rebuilt in 2026 on t
 
 ## What the model shows
 
-The wellbeing account is in points of life satisfaction per head and per year, so it reads directly in WELLBYs. Dread of a change in one's job situation over the coming year costs 0.04 to 0.05 points per head, on the scale of unemployment's own cost beyond income, because it reaches everyone in work. Taking part in community life adds about 0.01 to 0.02 points, and air quality costs 0.05 to 0.10. With places switched on, Germany's hand-to-mouth share rises from cities to rural areas, and the gradient comes from dread acting on households' choices.
+The wellbeing account is in points of life satisfaction per head and per year, so it reads directly in WELLBYs. Dread of a change in one's job situation over the coming year costs 0.04 to 0.05 points per head at the model's own fall in consumption on job loss. That fall is four to five times the register evidence, and brought down to it, dread costs 0.005 to 0.009 points (`SAGE_Bewley/scripts/dread_rescaled.jl`). Taking part in community life adds about 0.01 to 0.02 points, and air quality costs 0.05 to 0.10. With places switched on, Germany's hand-to-mouth share rises from cities to rural areas, and the gradient comes from dread acting on households' choices.
 
 ## Limits
 
