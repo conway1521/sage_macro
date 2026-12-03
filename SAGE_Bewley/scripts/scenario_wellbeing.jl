@@ -13,12 +13,19 @@
 #             jobloss   the chance of losing one's job (delta, in both cells and every quarter) raised by 25 per cent, the
 #                       tax held fixed. An illustrative shock, the same size in every country, not an estimate of any
 #                       one recession.
+#             community the community fabric (omega, a scalar in `SAGEConfig`) cut by 10 per cent, so that taking part
+#                       is worth less to everyone before anyone chooses (the argument of belonging is
+#                       omega + (1 - omega) * participation). The size is a stated normalisation, not an estimate. The
+#                       budget is unchanged (nothing in it depends on omega), so the insurance gap is zero. Needs S: with
+#                       no belonging, omega does nothing, and the run stops.
 #   CFG       G+S+A by default (GSA). GA is the cheaper check (no belonging, so no families); G and GS also run, with
 #             the terms they have. SAGE_DREAD_CHOICE=1 puts dread in choices where the calibration was made so (the
 #             probe workflow's dread=1); France's file keeps dread in wellbeing only whatever it is.
 #
 # Run time: one economy per job. G+S+A took 3.5 to 4.5 hours per country before (S rebuilds the response families
-# of the scenario economy, which is most of it), GA far less. A scenario run adds one floor-tax fixed point at the
+# of the scenario economy, which is most of it), GA far less. The community scenario is the same size of job: omega is not
+# in a family's cache key (sage_modular.jl, `family_cache_key`), so its families equal the baseline's, but this script solves
+# with `disk = false`, so they are rebuilt all the same. A scenario run adds one floor-tax fixed point at the
 # baseline's configuration (S off, cheap, the same one the baseline run does anyway).
 #
 # THE TAX AND THE BUDGET. The scenarios are partial-equilibrium shocks: what households pay is the baseline's.
@@ -47,17 +54,16 @@
 # is in the account only (out_ls = 0), and the account's terms are not summed.
 include(joinpath(@__DIR__, "modular_workers.jl"))
 include(joinpath(@__DIR__, "wellbeing_terms.jl"))
+include(joinpath(@__DIR__, "scenario_print.jl"))     # say, res and the RESULT lines (shared with scenario_places.jl)
 using Printf
-length(ARGS) >= 2 || error("usage: scenario_wellbeing.jl CODE SCENARIO [CFG]  (SCENARIO: base, benefit, jobloss)")
+length(ARGS) >= 2 || error("usage: scenario_wellbeing.jl CODE SCENARIO [CFG]  (SCENARIO: base, benefit, jobloss, community)")
 code = uppercase(ARGS[1]); scen = lowercase(ARGS[2]); cfg = length(ARGS) >= 3 ? uppercase(ARGS[3]) : "GSA"
-scen in ("base", "benefit", "jobloss") || error("SCENARIO must be base, benefit or jobloss, got $scen")
+scen in ("base", "benefit", "jobloss", "community") || error("SCENARIO must be base, benefit, jobloss or community, got $scen")
 cfg in ("G", "GA", "GS", "GSA") || error("CFG must be one of G GA GS GSA, got $cfg")
 hasS = occursin('S', cfg); hasA = occursin('A', cfg)
-say(x...) = (println(x...); flush(stdout))
-res(k, v::Real) = say("RESULT ", k, " ", Float64(v) |> repr)
-res(k, v) = say("RESULT ", k, " ", v)
 BENEFIT_RISE = 0.10          # the entitled benefit
 JOBLOSS_RISE = 0.25          # the chance of losing one's job
+COMMUNITY_CUT = 0.10         # the community fabric omega
 
 hasA && get(ENV, "SAGE_DREAD_CHOICE", "0") != "1" && say("NOTE: SAGE_DREAD_CHOICE is not 1: dread is in wellbeing only where the calibration file has it in choices too")
 c0 = quarterly_calibrated(code, cfg)
@@ -74,6 +80,10 @@ elseif scen == "benefit"
     isempty(cb.rrU_pub_vec) && error("the public part of the benefit profile is empty: the budget gap cannot be computed")
     cneed = SAGEConfig(c; rrU_pub_vec = cb.rrU_pub_vec .+ BENEFIT_RISE .* cb.rrU_vec)
     global ui_gap = ui_only_tax_of(cneed) - UI0
+elseif scen == "community"
+    hasS || error("the community scenario needs S: without belonging, omega does nothing (CFG $cfg)")
+    cb.omega isa Real || error("omega is not a scalar (", typeof(cb.omega), "): the community scenario cuts a scalar")
+    c = SAGEConfig(cb; omega = (1 - COMMUNITY_CUT) * cb.omega, floor_tax_given = F0)      # the budget is untouched, so ui_gap stays 0
 else
     c1 = SAGEConfig(cb; delta = ntuple(g -> (1 + JOBLOSS_RISE) * cb.delta[g], 2), floor_tax_given = F0)
     need = ui_only_tax_of(c1)
@@ -83,6 +93,7 @@ end
 say(@sprintf("%s %s, scenario %s | dread %s, search %s | insurance tax held %.6f, floor tax held %.6f, lump sum %.6f", code, cfg, scen,
              hasA ? string(c.dread_mode) : "off", (hasA && c.search) ? "on" : "off", UI0, F0, c.lumptax))
 scen == "benefit" && say(@sprintf("  entitled benefit by quarter %s -> %s", string(round.(cb.rrU_vec, digits = 4)), string(round.(c.rrU_vec, digits = 4))))
+scen == "community" && say(@sprintf("  community fabric omega %.4f -> %.4f", cb.omega, c.omega))
 scen == "jobloss" && say(@sprintf("  job loss by cell (a quarter) %s -> %s; the insurance would need %.6f against %.6f held", string(round.(cb.delta, digits = 6)),
                                   string(round.(c.delta, digits = 6)), ui_only_tax_of(c), UI0))
 
@@ -90,49 +101,5 @@ scen == "jobloss" && say(@sprintf("  job loss by cell (a quarter) %s -> %s; the 
 r = _solve(c, nothing; disk = false, any_thresholds = true)
 t = account_terms(code, cfg, c, r, true)
 
-res("code", code); res("cfg", cfg); res("scenario", scen)
-res("dread_mode", hasA ? string(c.dread_mode) : "off")
-res("search_on", (hasA && c.search) ? 1 : 0)
-# the standard outcomes
-res("out_of_work_share", r.unemployment)
-res("unemployed_share", t.u)
-res("inactive_share", t.uN)
-res("employed_share", 1 - r.unemployment)
-res("unemployment_rate", t.u / (t.u + 1 - r.unemployment))                 # the unemployed (U and L) over the labour force, as the calibration defines it
-res("months_out_of_work_36", r.nonemp.months36)                           # after job loss, through every state out of work, capped at 36 months
-res("months_out_of_work_48", r.nonemp.months48)
-res("hand_to_mouth", r.hand_to_mouth_kvw)
-res("hand_to_mouth_4wk", r.hand_to_mouth)
-hasS && res("participation_rate", r.rate)
-res("consumption", r.consumption)
-res("consumption_cell1", r.consumption_cell[1]); res("consumption_cell2", r.consumption_cell[2])
-res("consumption_employed", r.consumption_status[1]); res("consumption_out_of_work", r.consumption_status[2])
-res("mean_income", r.mean_income); res("mean_labour_income", r.mean_labour_income); res("median_income", r.median_income)
-res("mpc", r.mpc); res("mpc12", r.mpc12); res("fall_kolsrud", r.fall_kolsrud)
-(hasA && c.search) && (res("search_cost_out", t.xs); res("chance_of_finding_work_U1_cell1", r.search_exit[1][1]); res("chance_of_finding_work_U1_cell2", r.search_exit[2][1]))
-# the budget
-res("tax_lump_sum_total", r.lumptax)
-res("tax_insurance_held", UI0); res("tax_floor_held", F0)
-res("floor_outlay", r.floor_outlay)
-res("budget_gap_floor", r.budget_gap)
-res("budget_gap_ui", ui_gap)
-res("budget_gap", r.budget_gap + ui_gap)
-# the wellbeing account, per head and year
-for (k, term, p, s, n) in t.rows
-    res("term_" * k * "_points", p); res("term_" * k * "_share", s)
-end
-res("account_u", t.u); res("account_gap_unemployed", t.g)
-isnan(t.gN) || res("account_gap_inactive", t.gN)
-if hasA
-    res("dread_ce_all", t.xall); res("dread_ce_in_work", t.xE); res("dread_ce_out_of_work", t.xO)
-end
-isnan(t.xb) || res("belonging_ce_all", t.xb)
-# the decision utility: expected value per head and its parts, overall, by cell and by status (employed, out of work)
-w = r.welfare
-res("welfare_gamma", SAGEBewley.SAGEParams().γ)
-res("welfare_V", w.V); res("welfare_Vc", w.Vc); res("welfare_Ve", w.Ve); res("welfare_Vb", w.Vb); res("welfare_Vd", w.Vd); res("welfare_Vk", w.Vk)
-for g in 1:2
-    res("welfare_cell$(g)_V", w.cell[g].V); res("welfare_cell$(g)_Vc", w.cell[g].Vc)
-    res("welfare_status$(g)_V", w.status[g].V); res("welfare_status$(g)_Vc", w.status[g].Vc)
-end
+print_scenario_results(code, cfg, scen, c, r, t, UI0, F0, ui_gap)
 say("DONE")

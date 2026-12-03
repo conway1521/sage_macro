@@ -28,7 +28,14 @@ TERMS = [  # key, label, nested (a part of the line above, not added to it)
     ("inactive_beyond_income", "A  out of work beyond income (inactive)", False),
     ("taking_part", "S  taking part", False),
     ("air_quality", "E  air quality", False),
+    ("commuting", "E  commuting (Stutzer and Frey 2008)", False),
 ]
+# Others' unemployment as the alternative to dread in work (Clark, Knabe and Raetzel 2010, Labour Economics 17(1), 52-61,
+# GSOEP fixed effects): -0.0095 life-satisfaction points per percentage point of the unemployment rate for employed men
+# (Table 3, between the -0.009 and -0.010 of columns 1 and 3). Women's estimate is insignificant and is set to zero, with an
+# equal split by sex (a stated normalisation), which halves the coefficient.
+CKR_MEN = -0.0095
+CKR_FEMALE_SHARE = 0.5
 OUTCOMES = [
     ("unemployment_rate", "unemployment rate (labour force)"),
     ("unemployed_share", "unemployed share of households"),
@@ -166,6 +173,13 @@ def main(argv):
                     rb = b.get("term_dread_points", math.nan) - bi - bo
                     rs = s.get("term_dread_points", math.nan) - si - so
                     print(f"  {'   residual of the split':<52}{fmt(rb)}{fmt(rs)}{fmt(rs - rb)}")
+        # the alternative to dread in work: a difference only (the level of the term is not meaningful), points per head and year
+        if all(k in d for d in (b, s) for k in ("unemployment_rate", "employed_share")):
+            du = 100 * (s["unemployment_rate"] - b["unemployment_rate"])         # percentage points
+            alt = s["employed_share"] * CKR_MEN * CKR_FEMALE_SHARE * du
+            lab = "alternative to dread in work: others' unemployment"
+            print(f"  {lab:<52}{'':>11}{'':>11}{fmt(alt)}")
+            print(f"  {'   (Clark et al. 2010; replaces dread in work, NOT added to it)':<52}")
         print("\nthe same as a share of consumption")
         for k, label, nested in TERMS:
             line(label, b, s, "term_" + k + "_share")

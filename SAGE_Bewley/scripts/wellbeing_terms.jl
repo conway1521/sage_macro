@@ -38,6 +38,13 @@ function commute_minutes(code)
     end
     isempty(v) ? NaN : sum(v .* w) / sum(w)
 end
+# the mean one-way commute of one type of place (1 cities DEG1, 2 towns and suburbs DEG2, 3 rural areas DEG3, the order of
+# `DEGURBA` in place_layer.jl), minutes, of those who commute (Eurostat lfso_19plwk28, 2019)
+function commute_minutes_place(code, i)
+    tab = [split(l, ',') for (k, l) in enumerate(eachline(joinpath(DATA, "place", "place_by_degurba.csv"))) if k > 1]
+    m = [parse(Float64, r[5]) for r in tab if r[1] == "commute_mean_minutes" && r[2] == code && r[3] == "DEG$i"]
+    isempty(m) ? NaN : m[1]
+end
 # the inactive's own gap (version 2): ESS, the working-age inactive by main activity pooled (not looking, sick or
 # disabled, retired under 65, housework and care) against employees on unlimited contracts at the same income decile
 # (data/validation/ess_life_satisfaction_inactive.csv; V3_START.md section 136)
@@ -58,8 +65,10 @@ built from: `u` (the unemployed, U and L, as a share of households; with Q the i
 inactive share, zero without Q), `uOut` (out of work as `r.unemployment` counts it), `g` and `gN` (the ESS gaps),
 `xs` (the search cost, a share of consumption of those out of work), `xall`, `xE`, `xO` (dread's consumption
 equivalent, everyone, in work, out of work), `xb` (the model's own belonging, NaN without S) and `pm` (PM2.5).
+`commute_min` is the mean one-way commute in minutes of those who commute, by default the country's (`commute_minutes`,
+population-weighted over the types of place); a place economy passes its own type of place's.
 """
-function account_terms(code, cfg, c, r, Q)
+function account_terms(code, cfg, c, r, Q; commute_min = nothing)
     hasS = occursin('S', cfg); hasA = occursin('A', cfg)
     u = r.unemployment; uOut = u; uN = 0.0
     # version 2 has the inactive state N, which `unemployment` counts as out of work; the ESS gap is measured among the
@@ -112,5 +121,19 @@ function account_terms(code, cfg, c, r, Q)
     row!("air_quality", "E  air quality (PM2.5 above 5)", pts(ex * 0.0055), ex * 0.0055,
          @sprintf("%.1f µg/m³ in %d; 0.3%% to 0.8%%: %.4f to %.4f points; regions %.1f to %.1f µg/m³ (%d)", pm.national, pm.year,
                   pts(ex * 0.003), pts(ex * 0.008), pm.lo, pm.hi, pm.n))
+    # E, commuting (Stutzer and Frey 2008, Scandinavian Journal of Economics 110(2), 339-366, fixed-effects estimate,
+    # Table 1 column 2 of the IZA discussion paper 1278 version, life satisfaction 0 to 10): the change in satisfaction from
+    # a one-way commute of m minutes is dU(m) = -0.0037 m + 0.000016 m^2. The paper leaves income out of the regression, and
+    # British fixed-effects evidence is weaker, so the term is an upper bound on the cost. It is the employed share times the
+    # loss at the mean commute, converted to a share of consumption by the same inverse bridge as the other rows. Under a
+    # job-loss scenario it moves only because fewer people commute. The ESS gap of the unemployed is measured against people
+    # in work who already bear their commute, so its change under job loss is within the gap: it is reported, not added.
+    cm = commute_min === nothing ? commute_minutes(code) : Float64(commute_min)
+    if isfinite(cm)
+        gc = 0.0037 * cm - 0.000016 * cm^2          # minus dU(m): the points lost per person in work
+        shE_c = 1 - r.unemployment                  # the employed share of households
+        row!("commuting", "E  commuting (Stutzer and Frey 2008)", -shE_c * gc, shE_c * shr(gc),
+             @sprintf("%.1f minutes one way, %.3f points a person in work, on %.4f of households (upper bound)", cm, gc, shE_c))
+    end
     (rows = rows, u = u, uN = uN, uOut = uOut, g = g, gN = gN, xs = xs, xall = xall, xE = xE, xO = xO, xb = xb, pm = pm)
 end
