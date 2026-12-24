@@ -263,7 +263,7 @@ def _(BLUE, GREY, H, ORANGE, R, W, X, X0, alt, cc, cfg, finish, label_on, mo, on
     if on_E.value:
         _pc = {"G": "GE", "GS": "GSE", "GA": "GSAE", "GSA": "GSAE"}[cfg]
         _p = pd.DataFrame(R["places"][_pc]); _p = _p[(_p.country == cc) & _p.place.isin(["cities", "towns_and_suburbs", "rural"])]
-        _lab = {"hand_to_mouth": "Living hand to mouth", "unemployment": "Unemployment rate", "participation": "Taking part"}
+        _lab = {"hand_to_mouth": "Living hand to mouth", "share_out_of_work": "Out of work, looking or inactive", "participation": "Taking part"}
         for _m, _t in _lab.items():
             _q = _p[_p.measure == _m].assign(place=lambda d: d.place.str.replace("_", " "))
             if len(_q):
