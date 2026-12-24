@@ -24,6 +24,7 @@ ap = argparse.ArgumentParser()
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 ap.add_argument("--logs", default=os.environ.get("SAGE_RUN_LOGS", os.path.expanduser("~/research/sage_run_logs_archive")))
 ap.add_argument("--note", default=os.path.join(root, "paper", "sage_v2_note.md"))
+ap.add_argument("--brief", default=os.path.join(root, "paper", "sage_brief.md"))
 args = ap.parse_args()
 note = open(args.note, encoding="utf-8").read().split("\n")
 
@@ -248,6 +249,93 @@ for run, pattern, what in (
         ("44166800346", r"its shares are ([\d.]+), ([\d.]+) and ([\d.]+) against", "IT dread out of choices")):
     for k, p in enumerate(PLACES):
         check(f"7.5 {what}, {p}", prose(pattern, k + 1), lambda: place(run, p, "hand-to-mouth"), run)
+
+# The brief's two scenarios (G+A): each scenario run against its base run, as scenario_diff.py differences them.
+brief = open(args.brief, encoding="utf-8").read()
+JOB = dict(FR="46944556227", DE="46944574371", IT="46944592863")
+UP = dict(FR="46944550011", DE="46944567638", IT="46944585337")
+BY = 1.96105
+
+
+def scenario(c, run):
+    b = BASE[c]
+
+    def v(k, r_=run):
+        return result(r_, k)
+
+    def d(k):
+        return v(k) - v(k, b)
+
+    def split(out):
+        key, sh = (("dread_ce_out_of_work", "out_of_work_share") if out else ("dread_ce_in_work", "employed_share"))
+        return BY * (v(sh) * math.log(1 - v(key)) - v(sh, b) * math.log(1 - v(key, b)))
+
+    def welfare(without):
+        def value(r_):
+            return v("welfare_V", r_) - (v("welfare_Vd", r_) if without else 0.0)
+        x = 1 + (value(run) - value(b)) / v("welfare_Vc", b)
+        return 100 * (x ** (1 / (1 - v("welfare_gamma", b))) - 1)
+    return dict(
+        unemp=lambda: 100 * d("unemployment_rate"),
+        cons=lambda: 100 * d("consumption") / v("consumption", b),
+        cons_out=lambda: 100 * d("consumption_out_of_work") / v("consumption_out_of_work", b),
+        lost=lambda: BY * math.log(v("consumption") / v("consumption", b)),
+        din=lambda: split(False), dout=lambda: split(True), dall=lambda: d("term_dread_points"),
+        oow=lambda: d("term_unemployed_beyond_income_points") + d("term_inactive_beyond_income_points"),
+        fin=lambda: BY * math.log(1 - v("budget_gap") / v("consumption")),
+        w=lambda: welfare(False), wnd=lambda: welfare(True))
+
+
+def brief_cells(label, occurrence=0):
+    lines = [l for l in brief.split("\n") if l.startswith(f"| {label}")]
+    return [c_.strip() for c_ in lines[occurrence].strip("|").split("|")][1:]
+
+
+def signed(cell_):
+    return re.sub(r"[+%]", "", cell_.replace("\u2212", "-"))
+
+
+ROWS = (("Unemployment rate", 0, "unemp", JOB), ("Consumption per head", 0, "cons", JOB),
+        ("Lost consumption", 0, "lost", JOB), ("Dread, in work", 0, "din", JOB), ("Dread, out of work", 0, "dout", JOB),
+        ("Out of work, beyond income", 0, "oow", JOB), ("Cost of financing the extra", 0, "fin", JOB),
+        ("Standard welfare (consumption", 0, "w", JOB), ("Standard welfare without dread", 0, "wnd", JOB),
+        ("Unemployment rate", 1, "unemp", UP), ("Consumption of those out of work", 0, "cons_out", UP),
+        ("Consumption, in WELLBYs", 0, "lost", UP), ("Dread, in work", 1, "din", UP), ("Dread, out of work", 1, "dout", UP),
+        ("Out of work, beyond income", 1, "oow", UP), ("Cost of financing, in", 0, "fin", UP),
+        ("Standard welfare, before", 0, "w", UP), ("Standard welfare without dread", 1, "wnd", UP))
+for col, c in enumerate(C):
+    for label, occ, key, runs in ROWS:
+        check(f"brief {NAME[c]} {'job loss' if runs is JOB else 'benefit'} {label}",
+              lambda: signed(brief_cells(label, occ)[col]), lambda: scenario(c, runs[c])[key](), runs[c])
+
+
+def share(c, dread):
+    s = scenario(c, JOB[c])
+    beyond = s["oow"]() + (s[dread]() if dread else 0.0)
+    return 100 * beyond / (s["lost"]() + s["fin"]() + beyond)
+
+
+def bound(pattern, group):
+    def f():
+        m = re.search(pattern, brief)
+        if not m:
+            raise LookupError(f"not in brief: {pattern}")
+        return m.group(group)
+    return f
+
+
+for label, pattern, dread in (("in work", r"make up (\d+) to (\d+) per cent of the total cost", "din"),
+                              ("all dread", r"counting all of it, (\d+) to (\d+) per cent", "dall"),
+                              ("no dread", r"the share is still (\d+) to (\d+) per cent", None)):
+    for k, agg in ((1, min), (2, max)):
+        def printed(k=k, pattern=pattern):
+            return bound(pattern, k)()
+        try:
+            x = float(printed())
+            y = agg(share(c, dread) for c in C)
+            results.append(("ok" if abs(x - y) <= 0.5 else "MISMATCH", f"brief share {label} {agg.__name__}", str(x), f"{y:.2f}", "JOB"))
+        except (LookupError, FileNotFoundError) as e:
+            results.append(("MISSING", f"brief share {label}", "?", str(e), "JOB"))
 
 # results/*.csv are transcriptions of the note: every number in them must appear somewhere in the note
 text = "\n".join(note)
