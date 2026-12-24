@@ -229,8 +229,8 @@ for cfg, runs in PL.items():
         if cfg == "G+E":
             rows = [("hand-to-mouth, nation without E", 0, False, "hand-to-mouth"),
                     ("hand-to-mouth, nation with E", 0, True, "hand-to-mouth"),
-                    ("unemployment, without E", 0, False, "unemployment"),
-                    ("unemployment, without E", 1, True, "unemployment")]
+                    ("share out of work, without E", 0, False, "unemployment"),
+                    ("share out of work, without E", 1, True, "unemployment")]
         else:
             rows += [("participation, nation without E", 0, False, "participation"),
                      ("participation, nation without E", 1, True, "participation"),
@@ -240,9 +240,19 @@ for cfg, runs in PL.items():
                   cell(HDR[cfg], label, col, k), lambda: nation(r_, c, cfg, with_e, what), r_)
         for what in (("hand-to-mouth", "unemployment") if cfg == "G+E" else
                      ("participation",) if cfg == "G+S+E" else ("hand-to-mouth", "participation")):
+            # the logs print as "unemployment" the share out of work (unemployed and inactive)
+            lab = "share out of work" if what == "unemployment" else what
             for k, p in enumerate(PLACES):
-                check(f"7.5 {cfg} {NAME[c]} {what}, {p}", cell(HDR[cfg], f"{what}, cities", col, k),
+                check(f"7.5 {cfg} {NAME[c]} {lab}, {p}", cell(HDR[cfg], f"{lab}, cities", col, k),
                       lambda: place(r_, p, what), r_)
+# share out of work with places on, G+S+A+E: at the calibration and with dread out of choices (note and brief)
+for run, pattern, k, what in (
+        ("41463856189", r"against ([\d.]+) and ([\d.]+) at the calibration", 1, "DE share out of work, calibration"),
+        ("41716645241", r"against ([\d.]+) and ([\d.]+) at the calibration", 2, "IT share out of work, calibration"),
+        ("42282103306", r"choices, ([\d.]+) in Germany and ([\d.]+) in Italy", 1, "DE share out of work, dread out of choices"),
+        ("44166800346", r"choices, ([\d.]+) in Germany and ([\d.]+) in Italy", 2, "IT share out of work, dread out of choices")):
+    c = "DE" if what.startswith("DE") else "IT"
+    check(f"7.5 {what}", prose(pattern, k), lambda: nation(run, c, "G+S+A+E", True, "unemployment"), run)
 for run, pattern, what in (
         ("42282110503", r"With job search off, the shares by place are ([\d.]+), ([\d.]+) and ([\d.]+)", "DE search off"),
         ("42282103306", r"With dread in wellbeing only, they are ([\d.]+), ([\d.]+) and ([\d.]+)", "DE dread out of choices"),
