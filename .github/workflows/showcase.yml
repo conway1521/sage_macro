@@ -1,5 +1,6 @@
 # One results file for the notebook (notebook/): SAGE_Bewley/scripts/showcase_export.jl for one country, one set of
-# dimensions and one calibration. Started by hand; the JSON is an artifact and is committed by hand.
+# dimensions and one calibration. Started by hand; the JSON is an artifact and is committed by hand. With `parts` above
+# one the household problems are shared between that many runners and joined at the end.
 name: showcase
 run-name: showcase ${{ inputs.mode }} ${{ inputs.code }} ${{ inputs.cfg }} at ${{ inputs.par }}
 on:
@@ -17,10 +18,35 @@ on:
       par:
         description: "Calibration whose parameters are used"
         required: true
+      parts:
+        description: "Number of runners"
+        default: "1"
 permissions:
   contents: read
+env:
+  SAGE_WORKERS: "3"
+  SAGE_SOLVER: egm
+  SAGE_DREAD_CHOICE: ${{ contains(inputs.cfg, 'A') && '1' || '0' }}
+  JULIA_NUM_THREADS: "1"
+  WHAT: ${{ inputs.mode }} ${{ inputs.code }} ${{ inputs.cfg }} ${{ inputs.par }}
+  NAME: ${{ inputs.mode }}-${{ inputs.code }}-${{ inputs.cfg }}-at-${{ inputs.par }}
 jobs:
-  export:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      k: ${{ steps.k.outputs.k }}
+    steps:
+      - id: k
+        env:
+          N: ${{ inputs.parts }}
+        run: echo "k=$(seq -s, 1 "$N" | sed 's/,$//; s/^/[/; s/$/]/')" >> "$GITHUB_OUTPUT"
+  part:
+    needs: plan
+    if: inputs.parts != '1'
+    strategy:
+      fail-fast: false
+      matrix:
+        k: ${{ fromJSON(needs.plan.outputs.k) }}
     runs-on: ubuntu-latest
     timeout-minutes: 355
     steps:
@@ -31,20 +57,47 @@ jobs:
       - uses: julia-actions/cache@v2
       - name: Instantiate
         run: julia --project=SAGE_Bewley/scripts/run_env -e 'using Pkg; Pkg.instantiate()'
-      - name: Export
+      - name: Solve
         env:
-          SAGE_WORKERS: "3"
-          SAGE_MEM: "1"
-          SAGE_SOLVER: egm
-          SAGE_DREAD_CHOICE: ${{ contains(inputs.cfg, 'A') && '1' || '0' }}
-          JULIA_NUM_THREADS: "1"
+          N: ${{ inputs.parts }}
         run: |
           cd SAGE_Bewley && set -o pipefail
-          julia --project=scripts/run_env scripts/showcase_export.jl ${{ inputs.mode }} ${{ inputs.code }} ${{ inputs.cfg }} ${{ inputs.par }} 2>&1 | tee scripts/showcase_log.txt
+          julia --project=scripts/run_env scripts/showcase_export.jl $WHAT ${{ matrix.k }}/$N 2>&1 | tee scripts/showcase_log_${{ matrix.k }}.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: showcase-${{ inputs.mode }}-${{ inputs.code }}-${{ inputs.cfg }}-at-${{ inputs.par }}
+          name: part-${{ env.NAME }}-${{ matrix.k }}
+          retention-days: 5
+          path: |
+            SAGE_Bewley/scripts/showcase/*.jls
+            SAGE_Bewley/scripts/showcase_log_*.txt
+  export:
+    needs: [plan, part]
+    if: ${{ !cancelled() && (inputs.parts == '1' || needs.part.result == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: "1.7.2"
+      - uses: julia-actions/cache@v2
+      - name: Instantiate
+        run: julia --project=SAGE_Bewley/scripts/run_env -e 'using Pkg; Pkg.instantiate()'
+      - uses: actions/download-artifact@v4
+        if: inputs.parts != '1'
+        with:
+          pattern: part-${{ env.NAME }}-*
+          merge-multiple: true
+          path: SAGE_Bewley/scripts
+      - name: Export
+        run: |
+          cd SAGE_Bewley && set -o pipefail
+          julia --project=scripts/run_env scripts/showcase_export.jl $WHAT ${{ inputs.parts != '1' && 'join' || '' }} 2>&1 | tee scripts/showcase_log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: showcase-${{ env.NAME }}
           path: |
             SAGE_Bewley/scripts/showcase/*.json
             SAGE_Bewley/scripts/showcase_log.txt

@@ -1,14 +1,18 @@
 # The results file behind the notebook (notebook/): the calibrated quarterly economy's choices, propensities, wealth
 # distribution and responses to one-off shocks, for one country and one set of dimensions, written as JSON.
 #
-#   julia --project=scripts/run_env scripts/showcase_export.jl MODE CODE CFG [PAR]
+#   julia --project=scripts/run_env scripts/showcase_export.jl MODE CODE CFG [PAR] [PART]
 #
 # MODE  main    the economy itself: everything below
 #       supply  mean liquid wealth at a range of real returns, by education (the asset supply curve; S off)
-#       time    where one hour a week more of free time goes (S on)
+#       time    where an hour a week of free time goes (S on), measured by taking one hour away: given one hour more,
+#               a household out of work would use less than no time, which the disutility of time does not allow
 # CFG   G GS GA GSA, the dimensions switched on. PAR, the calibration whose patience (and social technology) is used:
 #       PAR = CFG is the economy as fitted; PAR = GSA with another CFG switches a dimension off and holds every
 #       parameter, which is what the notebook's switches show.
+#
+# PART  k/n solves every n-th household problem from the k-th and stores them (showcase/part_*.jls); `join` reads the
+#       stored parts and writes the JSON. With S on, one economy is several hundred problems and outgrows one runner.
 #
 # Choices by wealth are policy functions averaged over the income states of a group (education by labour status) at
 # each state's stationary mass, the same weights at every level of wealth, so a curve moves with wealth only.
@@ -16,11 +20,30 @@
 # and finding work and (with S) the community's participation rate that each household takes as given stay at their
 # steady state. The choices are then the steady state's own, and only the distribution is moved forward.
 include(joinpath(@__DIR__, "modular_workers.jl"))
-using Printf
+using Printf, Serialization
 @everywhere using SparseArrays
 
 mode, code, cfg = ARGS[1], uppercase(ARGS[2]), uppercase(ARGS[3])
 par = length(ARGS) >= 4 ? uppercase(ARGS[4]) : cfg
+const PART = length(ARGS) >= 5 ? ARGS[5] : ""
+const PARTS_DIR = joinpath(@__DIR__, "showcase"); part_stem() = "part_$(mode)_$(code)_$(cfg)_at_$(par)_"
+"""
+    in_parts(f, jobs, mapper)
+
+`mapper(f, jobs)`, or with PART = k/n only its share, stored, after which the script ends; with PART = join the stored shares.
+"""
+function in_parts(f, jobs, mapper)
+    PART == "" && return mapper(f, jobs)
+    if PART == "join"
+        fs = filter(x -> startswith(x, part_stem()) && endswith(x, ".jls"), readdir(PARTS_DIR)); out = Vector{Any}(undef, length(jobs)); seen = falses(length(jobs))
+        for x in fs, (i, v) in deserialize(joinpath(PARTS_DIR, x)); out[i] = v; seen[i] = true; end
+        all(seen) || error("$(count(.!seen)) of $(length(jobs)) problems are missing from the $(length(fs)) stored parts")
+        return out
+    end
+    k, n = parse.(Int, split(PART, "/")); idx = collect(k:n:length(jobs)); res = mapper(f, jobs[idx])
+    mkpath(PARTS_DIR); serialize(joinpath(PARTS_DIR, part_stem() * "$(k).jls"), collect(zip(idx, res)))
+    println("part $k of $n: $(length(idx)) of $(length(jobs)) jobs stored\nDONE"); exit(0)
+end
 const HQ = 20                                        # quarters followed after a shock or a windfall
 readkv(f) = (d = Dict{String,String}(); for l in eachline(f); t = strip(l); (isempty(t) || startswith(t, "#") || !occursin("=", t)) && continue;
                  k, v = strip.(split(t, "=", limit = 2)); d[k] = v; end; d)
@@ -151,12 +174,13 @@ if mode == "main"
     ug = c.S ? c.ugrid : [0.0]
     jobs = [(g, i, run) for g in 1:2 for i in eachindex(bw[g]) for run in Iterators.partition(eachindex(ug), 6)]
     ps = [params_of(cT, cs[g]) for g in 1:2]; θ = c.theta
-    res = pmap(jobs) do (g, i, run)
+    res = in_parts(jobs, pmap) do (g, i, run)
         V = nothing
         map(run) do j
             p = update(ps[g][i]; social_strength = ug[j])
             s = solve_participation_logit(p, 1.0; theta = θ, full = true, V0 = V); V = s
-            (g, i, j, merge(cell_summary(p, s; thresholds = nothing), agency_summary(p, s)), showcase_summary(p, s, xa, lump, HQ), s.a)
+            o = (g, i, j, merge(cell_summary(p, s; thresholds = nothing), agency_summary(p, s)), showcase_summary(p, s, xa, lump, HQ), s.a)
+            GC.gc(); o                                              # each worker sees only its own heap, and three share the runner
         end
     end
     tab = Dict((r[1], r[2], r[3]) => r for b in res for r in b); agrid = tab[(1, 1, 1)][6]
@@ -204,7 +228,7 @@ if mode == "main"
               "$(code)_$(cfg)_at_$(par).json")
 elseif mode == "supply"
     c0.S && error("the asset supply curve is run with S off")
-    rows = map([c0.R_one^4 - 1; -0.02:0.01:0.05]) do ra
+    rows = in_parts([c0.R_one^4 - 1; -0.02:0.01:0.05], map) do ra
         r = _solve(SAGEConfig(c0; R_one = (1 + ra)^(1 / 4)), nothing; disk = false, any_thresholds = true)
         W(g) = (F = vec(sum(r.pooled[g].W, dims = 1)); diff([0.0; F]))      # W is cumulative over assets
         A = [sum(W(g) .* r.agrid) / sum(W(g)) for g in 1:2]; tot = sum(cs[g].share * A[g] for g in 1:2)
@@ -215,13 +239,26 @@ elseif mode == "supply"
     save_json((country = code, config = cfg, parameters = par, columns = ["real_return", "all", "low", "high", "hand_to_mouth", "mass_at_top"], rows = rows), "$(code)_$(cfg)_at_$(par)_supply.json")
 elseif mode == "time"
     c0.S || error("the time experiment needs S")
-    h = 0.01
-    sol(c) = _solve(c, nothing; disk = false, any_thresholds = true)
-    r0 = sol(c0); r1 = sol(SAGEConfig(c0; time_bonus = h))
+    h = -0.01                                                             # one per cent of the time endowment, about an hour a week, less
+    vs = [c0, SAGEConfig(c0; time_bonus = h)]; bw = betas_by_cell(c0)[2]; θ = c0.theta; ug = c0.ugrid
+    ps = [[params_of(SAGEConfig(c; lumptax = c.lumptax + ui_tax_of(c)), cs[g]) for g in 1:2] for c in vs]
+    jobs = [(v, g, i, run) for v in 1:2 for g in 1:2 for i in eachindex(bw[g]) for run in Iterators.partition(eachindex(ug), 6)]
+    res = in_parts(jobs, pmap) do (v, g, i, run)
+        V = nothing
+        map(run) do j
+            p = update(ps[v][g][i]; social_strength = ug[j])
+            s = solve_participation_logit(p, 1.0; theta = θ, full = true, V0 = V); V = s
+            o = ((v, g, i, j), merge(cell_summary(p, s; thresholds = nothing), agency_summary(p, s))); GC.gc(); o
+        end
+    end
+    tab = Dict(r[1] => r[2] for b in res for r in b)
+    sol(v) = _solve(vs[v], nothing; fams = [[collapse_all([tab[(v, g, i, j)] for i in eachindex(bw[g])], bw[g]) for j in eachindex(ug)] for g in 1:2],
+                    disk = false, any_thresholds = true)
+    r0 = sol(1); r1 = sol(2)
     κ = 1 + sum(cs[g].share * cs[g].τ for g in 1:2)
     work = κ * (r1.mean_effort_employed - r0.mean_effort_employed) / h; part = c0.qbar * (r1.rate_E - r0.rate_E) / h
-    @printf("  of an extra hour: work %.4f, taking part %.4f, leisure %.4f\n", work, part, 1 - work - part)
-    save_json((country = code, config = cfg, parameters = par, work = work, taking_part = part, leisure = 1 - work - part, rate_change = r1.rate - r0.rate, h = h), "$(code)_$(cfg)_at_$(par)_time.json")
+    @printf("  of an hour of free time: work %.4f, taking part %.4f, leisure %.4f\n", work, part, 1 - work - part)
+    save_json((country = code, config = cfg, parameters = par, work = work, taking_part = part, leisure = 1 - work - part, rate_change = (r1.rate - r0.rate) / h, rate = r0.rate, h = h), "$(code)_$(cfg)_at_$(par)_time.json")
 else
     error("mode is main, supply or time")
 end
