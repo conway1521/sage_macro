@@ -347,16 +347,19 @@ for label, pattern, dread in (("in work", r"make up (\d+) to (\d+) per cent of t
         except (LookupError, FileNotFoundError) as e:
             results.append(("MISSING", f"brief share {label}", "?", str(e), "JOB"))
 
-# results/*.csv are transcriptions of the note: every number in them must appear somewhere in the note
-text = "\n".join(note)
+# results/*.csv are transcriptions of the note, or of the brief for the scenarios: every number in them must appear
+# somewhere in its document
+SOURCES = {"scenarios_wellbeing.csv": ("brief", brief.replace("\u2212", "-"))}
+NOTE_SOURCE = ("note", "\n".join(note))
 csv_bad = []
 res_dir = os.path.join(root, "results")
 for f in sorted(os.listdir(res_dir)):
     if f.endswith(".csv"):
+        doc, text = SOURCES.get(f, NOTE_SOURCE)
         for r_ in list(csv.reader(io.StringIO(open(os.path.join(res_dir, f)).read())))[1:]:
             for x in (n for v in r_ for n in nums(v)):
                 if x.lstrip("+") not in text and x not in text:
-                    csv_bad.append(f"{f}: {x} in row '{r_[0]}' is not in the note")
+                    csv_bad.append(f"{f}: {x} in row '{r_[0]}' is not in the {doc}")
 
 bad = [r for r in results if r[0] != "ok"]
 for s, label, p, x, run in bad:
@@ -365,5 +368,5 @@ for line in csv_bad:
     print("CSV: " + line)
 print(f"{len(results)} values checked, {len(results) - len(bad)} agree, "
       f"{sum(r[0] == 'MISMATCH' for r in bad)} mismatch, {sum(r[0] == 'MISSING' for r in bad)} not found; "
-      f"{len(csv_bad)} CSV values not in the note")
+      f"{len(csv_bad)} CSV values not in their document")
 sys.exit(1 if bad or csv_bad else 0)
