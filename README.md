@@ -4,7 +4,7 @@ A quarterly heterogeneous-agent model of household wellbeing in France, Germany 
 
 Households save in one liquid asset, lose and find work, and draw benefits as each country's rules pay them, quarter by quarter. Beside material living standards (G, gain), three dimensions of wellbeing can be switched on: social participation (S), agency (A: dread of losing one's job and job search) and environment (E: places by degree of urbanisation, and air quality). Switching a dimension off returns the model without it exactly, which is tested for every pair. Every parameter is a published estimate, fitted to a named moment, or a stated normalisation.
 
-The model began as my master's thesis (Conway 2020) and was rebuilt in 2026 on the Eurosystem Household Finance and Consumption Survey. Version 2.1 is the current release.
+The model began as my master's thesis (Conway 2020) and was rebuilt in 2026 on the Eurosystem Household Finance and Consumption Survey. The latest tagged release is v2.0, and the main branch holds later changes that are not yet tagged.
 
 - **Model note:** [`paper/sage_v2_note.pdf`](paper/sage_v2_note.pdf), with every parameter, target, test and limit. A shorter summary is [`paper/sage_v2_summary.pdf`](paper/sage_v2_summary.pdf).
 - **Results:** [`results/`](results/), every table of the note as a CSV file.
