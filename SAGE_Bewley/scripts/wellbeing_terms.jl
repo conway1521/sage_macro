@@ -124,8 +124,8 @@ function account_terms(code, cfg, c, r, Q; commute_min = nothing)
     # E, commuting (Stutzer and Frey 2008, Scandinavian Journal of Economics 110(2), 339-366, GSOEP 1985-2003 with individual
     # fixed effects, Table 1 column 2 of the published version, life satisfaction 0 to 10): the change in satisfaction from
     # a one-way commute of m minutes is dU(m) = -0.0054 m + 0.000035 m^2 (one hour: -0.200). The working-paper version (IZA
-    # discussion paper 1278) gave -0.0037 m + 0.000016 m^2 on a shorter panel. The paper leaves income out of the regression, and
-    # British fixed-effects evidence is weaker, so the term is an upper bound on the cost. It is the employed share times the
+    # discussion paper 1278) gave -0.0037 m + 0.000016 m^2 on a shorter panel. The paper leaves income out of the regression,
+    # so this is the cost net of any higher pay. Dickerson, Hole and Munford (2014) find no effect, so it is an upper bound. It is the employed share times the
     # loss at the mean commute, converted to a share of consumption by the same inverse bridge as the other rows. Under a
     # job-loss scenario it moves only because fewer people commute. The ESS gap of the unemployed is measured against people
     # in work who already bear their commute, so its change under job loss is within the gap: it is reported, not added.
