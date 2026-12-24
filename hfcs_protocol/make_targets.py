@@ -69,6 +69,11 @@ BY_GROUP = {
     "region_nr": ["htm_model_narrow_total", "median_income_disposable", "home_ownership_rate", "liquid_kvw_to_disposable_income_ratio_of_medians"],
     "region_tenure_nr": ["htm_model_narrow_total", "median_income_disposable", "home_ownership_rate", "liquid_kvw_to_disposable_income_ratio_of_medians"],
 }
+# the distribution of liquid wealth (hfcs_moments.py, block C2), nationally and in the model's population
+LIQUID = [x for x in m["moment"].unique() if x.startswith(("liquid_kvw_p", "liquid_broad_p", "liquid_kvw_share_neg", "liquid_broad_share_neg"))]
+NATIONAL += LIQUID
+for gv in ("labour_force", "not_retired", "education_nr"):
+    BY_GROUP[gv] = BY_GROUP[gv] + LIQUID
 keep = (m["group_var"] == "all") & m["moment"].isin(NATIONAL)
 for gv, moms in BY_GROUP.items():
     keep |= (m["group_var"] == gv) & m["moment"].isin(moms)

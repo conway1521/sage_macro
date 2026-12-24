@@ -45,3 +45,5 @@ data/hfcs/
 data/ess/raw/
 SAGE_Bewley/scripts/checkpoint_two_asset_*.txt
 data/labour/raw/
+SAGE_Bewley/scripts/showcase/
+SAGE_Bewley/scripts/showcase_log.txt

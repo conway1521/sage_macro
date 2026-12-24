@@ -649,7 +649,29 @@ def build_C_wealth_to_income(df):
             ("liquid_broad_to_disposable_income_median_of_ratio", "median", "liq_broad_ratio_disp", None),
             ("liquid_kvw_to_disposable_income_median_of_ratio", "median", "liq_kvw_ratio_disp", None),
             ("networth_gini", "gini", "networth", None),
-            ("networth_top10_share", "top10", "networth", None)]
+            ("networth_top10_share", "top10", "networth", None)] + liquid_distribution(df)
+
+
+# The distribution of liquid wealth, for the notebook's comparison with the model (24 December 2026): percentiles of
+# liquid wealth over the group's median disposable income, the Gini, the top tenth's share and points of the Lorenz
+# curve. The model's assets cannot be negative, so the shape statistics are of liquid wealth floored at zero, and the
+# share of households below zero is reported beside them.
+LIQ_PCTS = (5, 10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95)
+LIQ_LORENZ = (20, 40, 60, 80, 90, 95)
+
+
+def liquid_distribution(df):
+    """C2. Percentiles, Gini and Lorenz points of liquid wealth (KVW's definition and the broad one)."""
+    out = []
+    for lab in ("kvw", "broad"):
+        col = f"liq_{lab}"
+        df[col + "_pos"] = df[col].clip(lower=0)
+        add_share(df, f"liquid_{lab}_share_negative", df[col] < 0)
+        out += [(f"liquid_{lab}_p{q:02d}_to_median_disposable_income", f"p{q}_over_median", col, "inc_dispo") for q in LIQ_PCTS]
+        out += [(f"liquid_{lab}_pos_gini", "gini", col + "_pos", None),
+                (f"liquid_{lab}_pos_top10_share", "top10", col + "_pos", None)]
+        out += [(f"liquid_{lab}_pos_lorenz{q}", f"lorenz{q}", col + "_pos", None) for q in LIQ_LORENZ]
+    return out
 
 
 def build_D_poverty(df):
@@ -928,7 +950,10 @@ def estimate_cell(sub, W, ratio_names, quant):
             vec = gini_all_weights(x[ok], W[ok])
         elif kind == "top10":
             vec = top_share_all_weights(x[ok], W[ok], 0.9)
-        elif kind == "ratio_of_medians":
+        elif kind.startswith("lorenz"):
+            vec = 1.0 - top_share_all_weights(x[ok], W[ok], int(kind[6:]) / 100)
+        elif kind == "ratio_of_medians" or kind.endswith("_over_median"):
+            q = 0.5 if kind == "ratio_of_medians" else int(kind[1:].split("_")[0]) / 100
             y = sub[cy].values.astype(float)
             oky = np.isfinite(y)
             if not oky.any():
@@ -937,7 +962,7 @@ def estimate_cell(sub, W, ratio_names, quant):
             n = int(min(n, oky.sum()))
             den = quantiles_all_weights(y[oky], W[oky], 0.5)
             with np.errstate(invalid="ignore", divide="ignore"):
-                vec = np.where(den != 0, quantiles_all_weights(x[ok], W[ok], 0.5) / den, np.nan)
+                vec = np.where(den != 0, quantiles_all_weights(x[ok], W[ok], q) / den, np.nan)
         else:
             raise ValueError(kind)
         out[name] = (vec, n)

@@ -132,15 +132,22 @@ js(x::NamedTuple) = "{" * join(["\"$k\":" * js(v) for (k, v) in pairs(x)], ",") 
 js(x::Pair) = js(x[1]) * ":" * js(x[2])
 save_json(x, name) = (d = joinpath(@__DIR__, "showcase"); mkpath(d); f = joinpath(d, name); write(f, js(x)); println("wrote ", f, " (", filesize(f), " bytes)"))
 
-c0 = config_at(code, cfg, par); cs = cells_of(c0)
+# the hours each job asks are found once, at the calibrated economy, and held in every exercise below (a higher return or
+# an extra hour of free time does not rewrite the job; households who choose their hours, with A, do respond)
+const TEST = get(ENV, "SHOWCASE_TEST", "0") == "1"                  # a coarse grid, to test the script and nothing else
+coarse(c) = !TEST ? c : c.S ? SAGEConfig(c; na = 60, ugrid = [0.0, 2.0, 5.0, 10.0, 18.0, 30.0]) : SAGEConfig(c; na = 60)
+c0 = floor_effort(coarse(config_at(code, cfg, par))); cs = cells_of(c0)
 @printf("%s %s at the parameters of %s: mode %s\n", code, cfg, par, mode); flush(stdout)
 
 if mode == "main"
     # the lump sum is one month of mean income in the country's G economy, the same in every configuration
-    g0 = _solve(quarterly_calibrated(code, "G"), nothing; disk = false, any_thresholds = true)
-    lump = g0.mean_income * 4 / 12; ybase = 4 * g0.mean_income
+    # (read from its results file where that is there, `notebook/results`, solved otherwise)
+    gf = joinpath(@__DIR__, "..", "..", "notebook", "results", "$(code)_G_at_G.json")
+    ymean = isfile(gf) ? parse(Float64, match(r"\"mean_income\":([0-9.eE+-]+)", read(gf, String))[1]) :
+            _solve(coarse(quarterly_calibrated(code, "G")), nothing; disk = false, any_thresholds = true).mean_income
+    lump = ymean * 4 / 12; ybase = 4 * ymean
     xa = ybase .* 2.0 .* (range(0, 1, length = 60) .^ 2)                  # nought to two years of mean income
-    c = floor_effort(c0); cT = SAGEConfig(c; lumptax = c.lumptax + ui_tax_of(c)); _, bw = betas_by_cell(c)
+    c = c0; cT = SAGEConfig(c; lumptax = c.lumptax + ui_tax_of(c)); _, bw = betas_by_cell(c)
     ug = c.S ? c.ugrid : [0.0]
     jobs = [(g, i, run) for g in 1:2 for i in eachindex(bw[g]) for run in Iterators.partition(eachindex(ug), 6)]
     ps = [params_of(cT, cs[g]) for g in 1:2]; θ = c.theta
@@ -173,7 +180,9 @@ if mode == "main"
         w = d[i] > 0 ? max(0.0, min(F[i], k / 5) - max(F0[i], (k - 1) / 5)) / d[i] : 0.0
         qm[k] += w * pop.m12a[i]; qn[k] += w * d[i]
     end
-    pack(X) = (weight = X.gm, c = X.c ./ X.gm' ./ g0.mean_income, save = X.save ./ X.gm' ./ g0.mean_income, mpc_q = X.mpc_q ./ X.gm', mps_q = X.mps_q ./ X.gm',
+    # median liquid wealth over the group's own median annual income, the HFCS's ratio of medians, by education
+    rmed(g) = cdf_quantile(agrid, vec(sum(r.pooled[g].W, dims = 1)), 0.5) / (4 * cdf_quantile(YGRID, r.pooled[g].Y, 0.5))
+    pack(X) = (weight = X.gm, c = X.c ./ X.gm' ./ ymean, save = X.save ./ X.gm' ./ ymean, mpc_q = X.mpc_q ./ X.gm', mps_q = X.mps_q ./ X.gm',
                mpc12 = X.mpc12 ./ X.gm', take_part = X.take ./ X.gm', take_part_windfall = X.take_w ./ X.gm', find_work = X.find ./ X.gm')
     hist(X) = (e = ybase .* [0; 0.01; 0.02; 0.04; 1/12; 0.125; 0.25; 0.5; 0.75; 1; 1.5; 2; 1e9]; dd = vec(sum(X.dens, dims = 2)) ./ sum(X.dens);
                (edges = e[1:end-1] ./ ybase, share = [sum(dd[(agrid .>= e[k]) .& (agrid .< e[k+1])]) for k in 1:length(e)-1]))
@@ -183,12 +192,12 @@ if mode == "main"
     @printf("  consumption %.5f against %.5f; twelve-month MPC %.4f against %.4f; rate %.4f\n", pop.base[1, 1], r.consumption, sum(pop.m12a), r.mpc12, r.rate)
     chk < 1e-3 || error("the steady state does not stand still")
     abs(sum(pop.m12a) - r.mpc12) < 1e-4 || error("the twelve-month MPC does not reproduce the model's own")
-    save_json((country = code, config = cfg, parameters = par, lump = lump / g0.mean_income, mean_income = g0.mean_income,
+    save_json((country = code, config = cfg, parameters = par, lump = lump / ymean, mean_income = ymean,
                wealth = xa ./ ybase, low = pack(P[1]), high = pack(P[2]), share_low = sh[1],
                moments = (hand_to_mouth = r.hand_to_mouth_kvw, hand_to_mouth_low = r.hand_to_mouth_cell[1], hand_to_mouth_high = r.hand_to_mouth_cell[2],
-                          mpc12 = r.mpc12, mpc_quarter = r.mpc, mps_quarter = r.mps, taking_part = r.rate, multiplier = 1 / (1 - r.slope), median_wealth = r.wealth_p50 / ybase,
+                          mpc12 = r.mpc12, mpc_quarter = r.mpc, mps_quarter = r.mps, taking_part = r.rate, taking_part_low = r.pooled[1].rate, taking_part_high = r.pooled[2].rate, multiplier = 1 / (1 - r.slope), median_wealth = r.wealth_p50 / ybase,
                           mean_wealth = sum(d .* agrid) / ybase, fall_on_job_loss = r.fall_kolsrud, out_of_work = r.unemployment, months_out_36 = r.nonemp.months36,
-                          median_income = r.median_model / g0.mean_income, consumption = r.consumption / g0.mean_income,
+                          median_income = r.median_model / ymean, median_ratio = r.wealth_p50 / (4 * r.median_model), median_ratio_low = rmed(1), median_ratio_high = rmed(2), consumption = r.consumption / ymean,
                           dread_cost = r.dread_cost_E, search_cost = r.search_cost_out, propensity_take_part = r.mpp),
                mpc_quintile = qm ./ qn, windfall = pop.impc, percentiles = pct, lorenz = lor, hist_all = hist(pop), hist_low = hist(P[1]), hist_high = hist(P[2]),
                path_columns = cols[1:size(pop.base, 2)], base = pop.base, cash_all = pop.cash, cash_unemployed = pop.cashu, job_losses = pop.jobs),
