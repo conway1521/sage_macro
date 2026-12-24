@@ -150,7 +150,7 @@ def _(alt, label_on, pd):
 
 
 @app.cell
-def _(X, X0, curves, mo, on_A, on_S, st):
+def _(X, X0, cc, curves, mo, on_A, on_S, st):
     _who = ["households in work", "households out of work and looking"][st]
     _row = [
         curves(X, X0, "c", st, "Consumption", _who, "share of mean income"),
@@ -167,14 +167,17 @@ def _(X, X0, curves, mo, on_A, on_S, st):
     Consumption rises with wealth and bends most near zero, where households cannot smooth a bad quarter. Those with
     little wealth in work build a buffer, and those with a lot run it down, so each group is pulled towards a buffer of
     its own. Out of work, households live off what they saved.
-    """),
+    """ + ("""
+    With A on in France, the fear of losing one's job lowers wellbeing and leaves saving alone. Letting it drive saving, as
+    in Germany and Italy, would need a discount factor of about 0.70 a year to match how many live hand to mouth.
+    """ if on_A.value and cc == "FR" else "")),
         mo.hstack(_row, wrap=True, justify="start", gap=1.5),
     ])
     return
 
 
 @app.cell
-def _(AQUA, H, R, W, X, X0, alt, cc, cfg, curves, finish, mo, on_S, pd, st):
+def _(AQUA, H, R, W, X, X0, alt, cc, cfg, curves, finish, mo, on_A, on_S, pd, st):
     _who = ["households in work", "households out of work and looking"][st]
     _row = [
         curves(X, X0, "mpc12", st, "Marginal propensity to consume", _who + ", over twelve months", "share of a windfall spent", ".0%"),
@@ -192,21 +195,25 @@ def _(AQUA, H, R, W, X, X0, alt, cc, cfg, curves, finish, mo, on_S, pd, st):
                            "change in the chance, points", ".2f", scale=100, show_old=False))
         if _t:
             _tt = pd.DataFrame(dict(use=["leisure", "work", "taking part"], share=[_t["leisure"], _t["work"], _t["taking_part"]]))
-            _b = alt.Chart(_tt).encode(y=alt.Y("use:N", sort=None, title=None), x=alt.X("share:Q", title="share of the extra hour", axis=alt.Axis(format=".0%")))
+            _b = alt.Chart(_tt).encode(y=alt.Y("use:N", sort=None, title=None), x=alt.X("share:Q", title="share of the hour", axis=alt.Axis(format=".0%")))
             _row.append(finish((_b.mark_bar(color=AQUA, cornerRadiusEnd=3, size=22) + _b.mark_text(align="left", dx=5, color="#444444").encode(
                 text=alt.Text("share:Q", format=".1%"))).properties(
-                width=W, height=H, title=alt.Title("Propensity to take part, from time", subtitle="where an extra hour a week goes, households in work"))))
+                width=W, height=H, title=alt.Title("Propensity to take part, from time", subtitle="where an hour a week of free time goes, in work"))))
     _s = """
     With S on, the same question is asked of community life. The propensity to take part is the counterpart of a marginal
     propensity to contribute to a public good: how much more likely a household is to take part when it is given money, and
-    how much of an extra hour goes there.
-    """ if on_S.value else ""
+    how much of an hour of free time goes there. """ + ("""With A on as well, some households choose their hours, and money
+    lets them work less and take part more.
+    """ if on_A.value else """With S alone, money does nothing for taking part, since the job sets the hours and what is scarce
+    is time. Switch A on and some households choose their hours, so that money buys time.
+    """) if on_S.value else ""
     mo.vstack([
         mo.md(f"""
     ### Marginal propensities
 
-    A windfall of one month's own income is mostly spent by households near zero wealth and mostly kept by those with a
-    buffer. The two shares within a quarter sum to one, except where the windfall reduces a means-tested benefit.
+    Within a year, households near zero wealth spend most of a windfall of one month's own income, and those with a buffer
+    keep most of it. The two shares within a quarter sum to one, except where the windfall reduces a means-tested benefit
+    or, with A on, lets a household work less.
     {_s}"""),
         mo.hstack(_row, wrap=True, justify="start", gap=1.5),
     ])
@@ -330,6 +337,9 @@ def _(NAMES, ORANGE, BLUE, R, W, alt, cc, cfg, finish, mo, on_S, pd):
 
     _dc = _dist(_pq, "Tested: liquid wealth by percentile", "over median disposable income, up to the 90th", "years of median income", ".1f", "percentile of households")
     _dl = _dist(_lq, "Tested: concentration", "share of liquid wealth held by the poorest", "share of liquid wealth", ".0%", "per cent of households, poorest first")
+    _ml, _mh, _dl_, _dh = _m["median_ratio_low"], _m["median_ratio_high"], _get(_r, "below tertiary")[0], _get(_r, "tertiary")[0]
+    _edu = (f"The order by education is also reversed: median liquid wealth is {_ml:.2f} years of income below tertiary education and {_mh:.2f} with it, against {_dl_:.2f} and {_dh:.2f} in the survey."
+            if _ml > _mh else f"The median with tertiary education is {_mh:.2f} years of income, against {_dh:.2f} in the survey.")
     _w = Y["windfall"]
     _years = pd.DataFrame([dict(year=f"year {k + 1}", share=sum(_w[4 * k : 4 * k + 4])) for k in range(5)])
     _yb = alt.Chart(_years).encode(x=alt.X("year:N", title=None, axis=alt.Axis(labelAngle=0)), y=alt.Y("share:Q", title="share spent", axis=alt.Axis(format=".0%", tickCount=5)))
@@ -346,15 +356,19 @@ def _(NAMES, ORANGE, BLUE, R, W, alt, cc, cfg, finish, mo, on_S, pd):
                    _pair(_wealth, "Tested: median liquid wealth", "over the group's median disposable income"),
                    _pair(_mpc, "Tested: propensity to consume", "share of a month's income spent within a year"), _dc, _dl, _yc], wrap=True, justify="start", gap=1.5),
         mo.md(f"""
-    Three results the model does not get right, all of which matter for how it should be used:
+    What the model gets wrong for {NAMES[cc]} in this economy, which matters for how it should be used:
 
-    - **Spending is too high in the first year** in France ({R['main']['FR_G_at_G']['moments']['mpc12']:.2f} with gain alone, against 0.33 in the
-      survey) and above the survey in Germany.
+    - **The top of the wealth distribution is missing.** The richest tenth hold {1 - Y["lorenz"][90]:.0%} of liquid wealth, against
+      {1 - dict(_lz)[90]:.0%} in the survey. {_edu}
+    - **Spending falls too steeply with wealth.** From the second to the richest fifth the propensity to consume goes from
+      {Y["mpc_quintile"][1]:.2f} to {Y["mpc_quintile"][4]:.2f}, against {_get("mpc_mean", "Q2")[0]:.2f} to {_get("mpc_mean", "Q5")[0]:.2f} in the survey. The poorest fifth spend {Y["mpc_quintile"][0]:.2f}, against
+      {_get("mpc_mean", "Q1")[0]:.2f}, and all households together {_m["mpc12"]:.2f}, against {_get("mpc_mean", _nr)[0]:.2f}.
     - **The fall in consumption on losing a job is too large**, here {_m['fall_on_job_loss']:.2f}, against 0.044 over the first
       twenty weeks in Swedish registers (Kolsrud, Landais, Nilsson and Spinnewijn 2018). The model therefore overstates what
       benefits are worth as insurance.
-    - **Total wealth is outside the model.** It has liquid wealth only, so its distribution should not be compared with net
-      wealth, most of which is housing.
+
+    Total wealth is outside the model. It has liquid wealth only, so its distribution should not be compared with net wealth,
+    most of which is housing.
 
     Data: HFCS 2021, households whose reference person is not retired (wealth quintiles are of all households), bars for 95
     per cent confidence intervals. Lottery evidence: Fagereng, Holm and Natvik (2021), as read in their 2019 working paper.
@@ -399,7 +413,7 @@ def _(BLUE, GREY, H, W, X, X0, alt, cfg, finish, label_on, mo, on_S, pd, shock):
         df = pd.DataFrame(rows)
         zero = alt.Chart(pd.DataFrame(dict(v=[0]))).mark_rule(color=GREY, strokeWidth=1).encode(y="v:Q")
         c = alt.Chart(df).encode(x=alt.X("quarter:Q", title="quarters after the shock", axis=alt.Axis(tickCount=6)), y=alt.Y("value:Q", title=unit, axis=alt.Axis(tickCount=5)),
-                                 strokeDash=alt.StrokeDash("economy:N", scale=alt.Scale(domain=[label_on, "G alone"], range=[[1, 0], [5, 4]]), legend=alt.Legend() if cfg != "G" and old else None),
+                                 strokeDash=alt.StrokeDash("economy:N", scale=alt.Scale(domain=[label_on, "G alone"], range=[[1, 0], [5, 4]]), legend=alt.Legend(symbolType="stroke") if cfg != "G" and old else None),
                                  tooltip=["economy:N", "quarter:Q", alt.Tooltip("value:Q", format=".3f", title=unit)])
         return finish((zero + c.mark_line(strokeWidth=2, color=BLUE) + c.mark_point(size=80, opacity=0)).properties(width=W, height=H, title=title))
 
@@ -410,7 +424,9 @@ def _(BLUE, GREY, H, W, X, X0, alt, cfg, finish, label_on, mo, on_S, pd, shock):
     mo.vstack([mo.hstack(_r, wrap=True, justify="start", gap=1.5),
                mo.md("""
     With A on, people out of work choose how hard to look, so a transfer to them slows their return to work a little, which
-    gain alone cannot show.
+    gain alone cannot show. Living hand to mouth means holding less than a week of one's own income. The share can dip when jobs are
+    lost, because the same savings then cover more weeks of a smaller income.
+    Wealth can recover in part, or even overshoot, before insurance benefits run out, as those still out of work save ahead of it.
     """)])
     return
 
@@ -437,8 +453,9 @@ def _(BLUE, GREY, NAMES, ORANGE, R, alt, cc, finish, mo, pd):
     """),
         mo.hstack(_out, wrap=True, justify="start", gap=1.5),
         mo.md("""
-    These show the size and direction of each channel and are not the case for a reform. Dread is uncertain by about a
-    factor of two, and it anticipates a fall in consumption that the model overstates.
+    The direction and the ranking of these effects are safer to use than their exact sizes, and they are not the case for a
+    reform. Wages and the interest rate do not respond. The model overstates how far consumption falls when a job is lost,
+    so it probably makes insurance look more valuable than it is, and dread is uncertain by about a factor of two.
     """),
     ])
     return
