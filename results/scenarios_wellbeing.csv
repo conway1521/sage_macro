@@ -1,0 +1,12 @@
+# points of life satisfaction per head and year, G+A, two steady states compared at a fixed interest rate, wages and tax (paper/sage_brief.md)
+scenario,term,France,Germany,Italy
+risk of job loss up 25 per cent,lost consumption,-0.023,-0.006,-0.022
+risk of job loss up 25 per cent,"dread, in work",-0.004,-0.001,-0.002
+risk of job loss up 25 per cent,"dread, out of work",-0.005,-0.001,-0.005
+risk of job loss up 25 per cent,"out of work, beyond income",-0.016,-0.006,-0.017
+risk of job loss up 25 per cent,financing the benefits,-0.015,-0.004,-0.010
+unemployment benefits up 10 per cent,consumption,0.004,0.001,0.004
+unemployment benefits up 10 per cent,"dread, in work",0.008,0.007,0.004
+unemployment benefits up 10 per cent,"dread, out of work",0.002,0.000,0.001
+unemployment benefits up 10 per cent,"out of work, beyond income",-0.002,-0.001,-0.002
+unemployment benefits up 10 per cent,financing the benefits,-0.008,-0.003,-0.006
