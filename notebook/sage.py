@@ -434,6 +434,10 @@ def _(BLUE, GREY, H, W, X, X0, alt, cfg, finish, label_on, mo, on_S, pd, shock):
 @app.cell
 def _(BLUE, GREY, NAMES, ORANGE, R, alt, cc, finish, mo, pd):
     _s = pd.DataFrame(R["scenarios"]); _s = _s[_s.country == cc]
+    _d = pd.DataFrame(R["dread_sizes"]); _d = _d[_d.country == cc]
+    _up = "unemployment benefits up 10 per cent"
+    _b = _d[_d.scenario == _up]; _fin = -float(_s[(_s.scenario == _up) & (_s.term == "financing the benefits")].value.iloc[0])
+    _full, _small = float(_b.full.sum()), float(_b.small.sum())
     _out = []
     for _n in _s.scenario.unique():
         _q = _s[_s.scenario == _n].assign(kind=lambda d: d.term.map(lambda t: "material" if ("consumption" in t or "financing" in t) else "beyond income"))
@@ -441,7 +445,10 @@ def _(BLUE, GREY, NAMES, ORANGE, R, alt, cc, finish, mo, pd):
                                   x=alt.X("value:Q", title="points of life satisfaction per head and year", scale=alt.Scale(domain=[-0.025, 0.01]), axis=alt.Axis(tickCount=5)))
         _z = alt.Chart(pd.DataFrame(dict(v=[0]))).mark_rule(color=GREY, strokeWidth=1).encode(x="v:Q")
         _out.append(finish((_c.mark_bar(size=18, cornerRadiusEnd=3).encode(color=alt.Color("kind:N", scale=alt.Scale(domain=["material", "beyond income"], range=[BLUE, ORANGE])),
-                                                                   tooltip=["term:N", alt.Tooltip("value:Q", format="+.3f")]) + _z).properties(
+                                                                   tooltip=["term:N", alt.Tooltip("value:Q", format="+.3f")]) + _z
+                            + alt.Chart(_d[_d.scenario == _n]).mark_tick(thickness=3, size=24, color="#333333").encode(
+                                y=alt.Y("term:N", sort=list(_q.term)), x="small:Q",
+                                tooltip=["term:N", alt.Tooltip("small:Q", format="+.4f", title="at the smaller size")])).properties(
             width=300, height=170, title=_n[0].upper() + _n[1:])))
     mo.vstack([
         mo.md(f"""
@@ -449,13 +456,21 @@ def _(BLUE, GREY, NAMES, ORANGE, R, alt, cc, finish, mo, pd):
 
     For a change that lasts, I compare the economy before and after it has settled, with gain and agency on. The bars count
     each effect in points of life satisfaction (0 to 10) for {NAMES[cc]}. A model of consumption alone would see only the
-    blue bars. Across the three countries it would miss between a third and a half of the cost of greater job insecurity.
+    blue bars. Across the three countries it would miss between a third and a half of the cost of greater job insecurity,
+    and still 30 to 38 per cent if dread is left out altogether.
+
+    Dread is shown at two sizes. The bar takes the model's own fall in consumption on losing a job, which is too large. The
+    dark mark shrinks that fall to the one measured in Swedish registers, with households' choices held.
     """),
         mo.hstack(_out, wrap=True, justify="start", gap=1.5),
-        mo.md("""
-    The direction and the ranking of these effects are safer to use than their exact sizes, and they are not the case for a
-    reform. Wages and the interest rate do not respond. The model overstates how far consumption falls when a job is lost,
-    so it probably makes insurance look more valuable than it is, and dread is uncertain by about a factor of two.
+        mo.md(f"""
+    **This page does not say whether benefits should rise.** For {NAMES[cc]}, the gain from lower dread when benefits go up is
+    {_full:.3f} points at the full size and {_small:.3f} at the smaller one, against {_fin:.3f} for paying for them. At the smaller
+    size the gain from lower dread is below the cost of financing in all three countries, so the sign of the total depends on
+    a fall in consumption that the model gets wrong. Neither size is a bound.
+
+    The cost of greater job insecurity is the safer result, since most of it does not rest on dread. In both charts wages and
+    the interest rate do not respond, and the model probably makes insurance look more valuable than it is.
     """),
     ])
     return

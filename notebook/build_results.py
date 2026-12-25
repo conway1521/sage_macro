@@ -34,6 +34,12 @@ out["scenarios"] = []
 for r in csv.DictReader(l for l in open(os.path.join(root, "results", "scenarios_wellbeing.csv")) if not l.startswith("#")):
     out["scenarios"] += [dict(country=c, scenario=r["scenario"], term=r["term"], value=float(r[n])) for n, c in names.items()]
 
+# the change in dread under the same scenarios, at the model's own fall in consumption on job loss (full) and with that
+# fall shrunk to the Swedish register estimate (small): SAGE_Bewley/scripts/dread_rescaled_scenarios.jl
+out["dread_sizes"] = []
+for r in csv.DictReader(l for l in open(os.path.join(here, "dread_sizes.csv")) if not l.startswith("#")):
+    out["dread_sizes"].append(dict(country=r["country"], scenario=r["scenario"], term=r["term"], full=float(r["full"]), small=float(r["small"])))
+
 os.makedirs(os.path.join(here, "public"), exist_ok=True)
 path = os.path.join(here, "public", "results.json")
 json.dump(out, open(path, "w"), separators=(",", ":"))
