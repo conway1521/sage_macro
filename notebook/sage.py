@@ -54,7 +54,7 @@ def _(mo):
     **Four dimensions.** Gain is the model above. The other three are added to it:
 
     | | What it adds | What it lets households do |
-    |---|---|---|
+    |:---|:---|:---|
     | **G**ain | Income, work, benefits and saving | Consume and save |
     | **S**olidarity | Taking part in community life is worth more when others do | Choose whether to take part |
     | **A**gency | Fear of losing one's job (dread), and control over finding one | Save against the fear, choose how hard to search |
@@ -211,8 +211,8 @@ def _(AQUA, H, R, W, X, X0, alt, cc, cfg, curves, finish, mo, on_A, on_S, pd, st
         mo.md(f"""
     ### Marginal propensities
 
-    Within a year, households near zero wealth spend most of a windfall of one month's own income, and those with a buffer
-    keep most of it. The two shares within a quarter sum to one, except where the windfall reduces a means-tested benefit
+    Within a year, households near zero wealth spend most of a windfall of one month's own income, and those with about a
+    year of income saved keep most of it. The two shares within a quarter sum to one, except where the windfall reduces a means-tested benefit
     or, with A on, lets a household work less.
     {_s}"""),
         mo.hstack(_row, wrap=True, justify="start", gap=1.5),
