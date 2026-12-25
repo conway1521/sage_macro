@@ -4,7 +4,11 @@
 # baseline only. k* = 0.044 / the BASELINE's fall is held in all three economies, so the scenario moves the gap between
 # next year's states and k shrinks what is left of it by the same factor.
 #
-#   SAGE_DREAD_CHOICE=1 julia --project=scripts/run_env scripts/dread_rescaled_scenarios.jl CODE
+#   SAGE_DREAD_CHOICE=1 julia --project=scripts/run_env scripts/dread_rescaled_scenarios.jl CODE [ECONOMY KSTAR]
+#
+# With CODE alone the three economies run one after the other. France runs out of memory that way on a 16 GB runner, so
+# ECONOMY (base, jobloss or benefit) runs one of them, with KSTAR the k_star the baseline printed (ignored for base,
+# which computes it). The changes are then the differences of the levels printed by the separate runs.
 #
 # As in dread_rescaled.jl, households' choices are those of the full-dread solution and only the measured term is
 # rescaled: a measurement sensitivity, not a re-calibration. G+A only (with S the solution keeps no per-asset policies).
@@ -13,7 +17,7 @@
 include(joinpath(@__DIR__, "modular_workers.jl"))
 include(joinpath(@__DIR__, "wellbeing_terms.jl"))
 using Printf
-length(ARGS) == 1 || error("usage: dread_rescaled_scenarios.jl CODE")
+length(ARGS) in (1, 3) || error("usage: dread_rescaled_scenarios.jl CODE [ECONOMY KSTAR]")
 code = uppercase(ARGS[1]); cfg = "GA"
 get(ENV, "SAGE_DREAD_CHOICE", "0") == "1" || error("set SAGE_DREAD_CHOICE=1, as the published scenarios do")
 say(x...) = (println(x...); flush(stdout))
@@ -53,8 +57,13 @@ economies = [("base", cb),
              ("jobloss", SAGEConfig(c1; lumptax = cb.lumptax + UI0 - ui_only_tax_of(c1))),
              ("benefit", SAGEConfig(cb; rrU_vec = 1.10 .* cb.rrU_vec, floor_tax_given = F0))]
 
-function run_all(code, cfg, economies)
-    kstar = NaN; base = nothing
+if length(ARGS) == 3
+    filter!(e -> e[1] == ARGS[2], economies)
+    isempty(economies) && error("ECONOMY must be base, jobloss or benefit, got $(ARGS[2])")
+end
+
+function run_all(code, cfg, economies, kstar)
+    base = nothing
     for (name, c) in economies
         r = _solve(c, nothing; disk = false, any_thresholds = true)
         t = account_terms(code, cfg, c, r, true)
@@ -64,6 +73,7 @@ function run_all(code, cfg, economies)
             isfinite(kstar) || error("no k*: the baseline's fall on job loss is $(r.fall_kolsrud)")
             res("k_star", kstar)
         end
+        @everywhere GC.gc()
         d = dread_at_k(c, r, [1.0, 0.5, kstar])
         for (key, f) in (("dread", :total), ("dread_in_work", :in_work), ("dread_out_of_work", :out_of_work))
             own = only(p for (kk, _, p, _, _) in t.rows if kk == key)
@@ -75,10 +85,10 @@ function run_all(code, cfg, economies)
         for (ik, tag) in enumerate(("k1", "k0p5", "kstar")), f in (:total, :in_work, :out_of_work)
             v = getfield(d[ik], f)
             res("$(name)_$(tag)_$(f)", v)
-            name == "base" || res("$(name)_$(tag)_$(f)_change", v - getfield(base[ik], f))
+            base === nothing || name == "base" || res("$(name)_$(tag)_$(f)_change", v - getfield(base[ik], f))
         end
     end
 end
 res("code", code); res("cfg", cfg); res("dread_mode", string(cb.dread_mode))
-run_all(code, cfg, economies)
+run_all(code, cfg, economies, length(ARGS) == 3 ? parse(Float64, ARGS[3]) : NaN)
 say("DONE")
