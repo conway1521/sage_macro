@@ -6,12 +6,13 @@ app = marimo.App(width="medium", app_title="SAGE: a household economy that cares
 @app.cell
 def _():
     import json
+    import math
 
     import altair as alt
     import marimo as mo
     import pandas as pd
 
-    return alt, json, mo, pd
+    return alt, json, math, mo, pd
 
 
 @app.cell
@@ -39,6 +40,78 @@ def _(mo):
     standard model and adds three things people also care about, each of which can be switched on or off below. The
     question is what changes in how households behave, and in what a shock or a policy costs them.
 
+    <style>@media (max-width: 767px) { h1 { padding-top: 2.5rem; } }</style>
+    """)
+    return
+
+
+@app.cell
+def _(AQUA, BLUE, ORANGE, R, alt, finish, math, mo, pd):
+    _countries = {"FR": "France", "DE": "Germany", "IT": "Italy"}
+    _parts = {"lost consumption and financing": ["lost consumption", "financing the benefits"],
+              "out of work, beyond income": ["out of work, beyond income"],
+              "dread": ["dread, in work", "dread, out of work"]}
+    _s = pd.DataFrame(R["scenarios"])
+    _s = _s[_s.scenario == "risk of job loss up 25 per cent"]
+    _rows = []
+    for _c, _n in _countries.items():
+        _q, _start = _s[_s.country == _c], 0.0
+        for _i, (_part, _terms) in enumerate(_parts.items()):
+            _v = -float(_q[_q.term.isin(_terms)].value.sum())
+            _rows.append(dict(country=_n, part=_part, order=_i, cost=_v, start=_start, end=_start + _v, mid=_start + _v / 2))
+            _start += _v
+    _df = pd.DataFrame(_rows)
+    _y = alt.Y("country:N", sort=list(_countries.values()), title=None)
+    _x = alt.X("start:Q", title="cost in points of life satisfaction, per head and year", axis=alt.Axis(tickCount=6, format=".2f"))
+    _tip = ["country:N", "part:N", alt.Tooltip("cost:Q", format=".3f")]
+    _bars = alt.Chart(_df).mark_bar(size=30, stroke="white", strokeWidth=2).encode(
+        y=_y, x=_x, x2="end:Q", tooltip=_tip,
+        color=alt.Color("part:N", scale=alt.Scale(domain=list(_parts), range=[BLUE, ORANGE, AQUA])))
+    # a value inside each segment wide enough to hold it, and beside the bar otherwise (only ever the last segment)
+    _in = _df[_df.cost >= 0.0045]
+    _labels = [alt.Chart(_in[_in.order == 0]).mark_text(color="white").encode(y=_y, x="mid:Q", text=alt.Text("cost:Q", format=".3f"), tooltip=_tip),
+               alt.Chart(_in[_in.order > 0]).mark_text(color="#1a1a1a").encode(y=_y, x="mid:Q", text=alt.Text("cost:Q", format=".3f"), tooltip=_tip),
+               alt.Chart(_df[(_df.cost < 0.0045) & (_df.order == 2)]).mark_text(align="left", dx=5, color="#444444").encode(
+                   y=_y, x="end:Q", text=alt.Text("cost:Q", format=".3f"), tooltip=_tip)]
+    _chart = finish(alt.layer(_bars, *_labels).properties(
+        width="container", height=140, title=alt.Title("What a lasting rise in the risk of job loss costs", subtitle="risk up by a quarter, gain and agency on")))
+    _pct = {_n: f"{100 * (1 - math.exp(-_df[_df.country == _n].cost.sum() / 1.961)):.1f}" for _n in _countries.values()}
+    mo.vstack([
+        mo.md(r"""
+    ## The result in one chart
+
+    When the risk of losing one's job rises by a quarter and stays there, **between a third and a half of the cost to
+    wellbeing is beyond income**. A model that counts consumption alone would miss it.
+    """),
+        mo.as_html(_chart).style({"width": "100%", "max-width": "640px"}),  # narrows with the screen
+        mo.md(f"""
+    **What a point means.** The bars are in points of life satisfaction on the usual 0 to 10 scale, averaged over everyone
+    and counted per year. Losing 1 per cent of consumption costs about 0.02 points (HM Treasury 2021), so each whole bar is
+    as costly as everyone losing {_pct["France"]} per cent of their consumption in France, {_pct["Germany"]} per cent in Germany and
+    {_pct["Italy"]} per cent in Italy. The averages look small because few people are hit. Someone unemployed reports about
+    one point less than an employee at the same level of income.
+
+    **What the parts are.**
+
+    - **Lost consumption and financing** is what households no longer spend, and the cost of paying the extra benefits. The
+      model works out both.
+    - **Out of work, beyond income** is that gap of about one point, estimated from the European Social Survey, times the
+      rise in unemployment in the model. People out of the labour force carry a smaller gap of their own, 0.14 to 0.24
+      points.
+    - **Dread** is the fear of a bad change in one's job situation over the coming year. The model works it out from how far
+      consumption would fall.
+
+    **How far to trust it.** Dread is the least certain part, because the model makes consumption fall too far when a job is
+    lost. Without any dread, the share beyond income is still 30 to 38 per cent. That rests on the survey gap alone, which
+    compares different people at one time, so part of it may reflect who becomes unemployed.
+    """),
+    ])
+    return
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
     ## 1. The model in brief
 
     **Households.** Each household faces an uncertain income, can lose its job and find another, and cannot insure itself
@@ -75,10 +148,10 @@ def _(mo):
     mo.md(r"""
     ## 2. The model in its paces
 
-    Choose a country and switch the dimensions on. Every parameter is held at its value in the full model, so a switch
-    shows what a dimension does and nothing else. Solid lines are the economy you have chosen, and dashed lines the same
-    economy with gain alone. When a switch leaves a curve where it was, the two lie on top of each other, which is itself
-    a result: that dimension does not work through that choice.
+    Choose a country and switch the dimensions on. Agency is on to begin with. Every parameter is held at its value in the
+    full model, so a switch shows what a dimension does and nothing else. Solid lines are the economy you have chosen, and
+    dashed lines the same economy with gain alone. When a switch leaves a curve where it was, the two lie on top of each
+    other, which is itself a result: that dimension does not work through that choice.
     """)
     return
 
@@ -87,12 +160,35 @@ def _(mo):
 def _(NAMES, mo):
     country = mo.ui.dropdown({v: k for k, v in NAMES.items()}, value="Germany", label="Country")
     on_S = mo.ui.switch(label="S, solidarity")
-    on_A = mo.ui.switch(label="A, agency")
+    on_A = mo.ui.switch(value=True, label="A, agency")
     on_E = mo.ui.switch(label="E, environment")
     status = mo.ui.dropdown({"in work": 0, "out of work and looking": 1}, value="in work", label="Choices of households")
     controls = mo.hstack([country, on_S, on_A, on_E, status], justify="start", gap=2, wrap=True)
     controls
-    return country, on_A, on_E, on_S, status
+    return controls, country, on_A, on_E, on_S, status
+
+
+@app.cell
+def _(country, mo, on_A, on_E, on_S, status):
+    # the same switches again, kept in view while scrolling
+    mo.sidebar(mo.vstack([country, on_S, on_A, on_E, status]))
+    return
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
+    **What each switch does.**
+
+    - **S, solidarity,** changes who takes part in community life, and little else. Taking part draws on time and on
+      whether others take part, so S neither deepens a shock to jobs nor softens it.
+    - **A, agency,** changes the most: how much households save, how hard they look for work, and what insecurity costs
+      them.
+    - **E, environment,** adds charts by type of place further down and leaves the curves as they are. Each type of place is
+      solved as an economy of its own, and together they leave the national share living hand to mouth within 0.006 of its
+      target.
+    """)
+    return
 
 
 @app.cell
@@ -108,9 +204,8 @@ def _(NAMES, R, country, mo, on_A, on_S, status):
 
 
 @app.cell
-def _(alt, label_on, pd):
+def _():
     BLUE, ORANGE, AQUA, GREY = "#257de0", "#f47230", "#00b894", "#8a8a8a"
-    EDU = ["below tertiary", "tertiary"]
     W, H = 262, 200
 
     def finish(ch):
@@ -122,6 +217,13 @@ def _(alt, label_on, pd):
             .configure_legend(orient="bottom", title=None, labelColor="#666666", labelFontSize=11, symbolStrokeWidth=2, direction="vertical")
             .configure_title(anchor="start", fontSize=13, fontWeight=600, subtitleFontSize=11, subtitleColor="#666666", color="#333333")
         )
+
+    return AQUA, BLUE, GREY, H, ORANGE, W, finish
+
+
+@app.cell
+def _(BLUE, H, ORANGE, W, alt, finish, label_on, pd):
+    EDU = ["below tertiary", "tertiary"]
 
     def curves(x_new, x_old, key, col, title, sub, y, fmt=".2f", xmax=1.0, scale=1.0, show_old=True):
         """A choice against wealth, by education: the chosen economy (solid) and gain alone (dashed)."""
@@ -146,7 +248,7 @@ def _(alt, label_on, pd):
                      alt.Tooltip("value:Q", format=fmt, title=title)])
         return finish((line + hover).properties(width=W, height=H, title=alt.Title(title, subtitle=sub)))
 
-    return AQUA, BLUE, GREY, H, ORANGE, W, curves, finish
+    return (curves,)
 
 
 @app.cell
@@ -208,14 +310,18 @@ def _(AQUA, H, R, W, X, X0, alt, cc, cfg, curves, finish, mo, on_A, on_S, pd, st
     is time. Switch A on and some households choose their hours, so that money buys time.
     """) if on_S.value else ""
     mo.vstack([
-        mo.md(f"""
+        mo.md("""
     ### Marginal propensities
 
+    What households do with a windfall, by how much wealth they hold. Open this for the charts.
+    """),
+        mo.accordion({"Show the charts": mo.vstack([mo.md(f"""
     Within a year, households near zero wealth spend most of a windfall of one month's own income, and those with about a
     year of income saved keep most of it. The two shares within a quarter sum to one, except where the windfall reduces a means-tested benefit
     or, with A on, lets a household work less.
     {_s}"""),
-        mo.hstack(_row, wrap=True, justify="start", gap=1.5),
+            mo.hstack(_row, wrap=True, justify="start", gap=1.5),
+        ])}),
     ])
     return
 
@@ -229,7 +335,7 @@ def _(BLUE, GREY, H, ORANGE, R, W, X, X0, alt, cc, cfg, finish, label_on, mo, on
         for _r in sorted(_d["rows"]) if _d else []:
             for _j, _e in ((2, "below tertiary"), (3, "tertiary")):
                 _rows.append(dict(rate=_r[0], wealth=_r[_j], education=_e, economy=_n))
-    _charts = []
+    _charts, _supply = [], None
     if _rows:
         _df = pd.DataFrame(_rows); _names = list(dict.fromkeys(_df.economy))
         _c = alt.Chart(_df).encode(
@@ -238,8 +344,8 @@ def _(BLUE, GREY, H, ORANGE, R, W, X, X0, alt, cc, cfg, finish, label_on, mo, on
             color=alt.Color("education:N", scale=alt.Scale(domain=["below tertiary", "tertiary"], range=[BLUE, ORANGE])),
             strokeDash=alt.StrokeDash("economy:N", scale=alt.Scale(domain=_names, range=[[1, 0], [5, 4]][: len(_names)]), legend=alt.Legend() if len(_names) > 1 else None),
             order="rate:Q", tooltip=["economy:N", "education:N", alt.Tooltip("rate:Q", format=".1%"), alt.Tooltip("wealth:Q", format=".2f")])
-        _charts.append(finish((_c.mark_line(strokeWidth=2) + _c.mark_point(size=60, filled=True).encode(strokeDash=alt.value([1, 0]))).properties(
-            width=W, height=H, title=alt.Title("Asset supply", subtitle="savings rise with the return, by education"))))
+        _supply = finish((_c.mark_line(strokeWidth=2) + _c.mark_point(size=60, filled=True).encode(strokeDash=alt.value([1, 0]))).properties(
+            width=W, height=H, title=alt.Title("Asset supply", subtitle="savings rise with the return, by education")))
 
     _bins = ["0 to 1%", "1 to 2%", "2 to 4%", "4 to 8%", "1 to 1.5 months", "1.5 to 3 months", "3 to 6 months", "6 to 9 months", "9 to 12 months", "1 to 1.5 years", "1.5 to 2 years", "over 2 years"]
     _h = pd.concat([pd.DataFrame(dict(wealth=_bins, share=X[_k]["share"], education=_e)) for _k, _e in (("hist_low", "below tertiary"), ("hist_high", "tertiary"))])
@@ -265,6 +371,8 @@ def _(BLUE, GREY, H, ORANGE, R, W, X, X0, alt, cc, cfg, finish, label_on, mo, on
         _p = pd.DataFrame(R["places"][_pc]); _p = _p[(_p.country == cc) & _p.place.isin(["cities", "towns_and_suburbs", "rural"])]
         _lab = {"hand_to_mouth": "Living hand to mouth", "share_out_of_work": "Out of work, looking or inactive", "participation": "Taking part"}
         for _m, _t in _lab.items():
+            if _m == "participation" and not on_S.value:  # taking part is a choice only with S on
+                continue
             _q = _p[_p.measure == _m].assign(place=lambda d: d.place.str.replace("_", " "))
             if len(_q):
                 _b = alt.Chart(_q).encode(y=alt.Y("place:N", sort=["cities", "towns and suburbs", "rural"], title=None),
@@ -275,12 +383,14 @@ def _(BLUE, GREY, H, ORANGE, R, W, X, X0, alt, cc, cfg, finish, label_on, mo, on
     _out = [
         mo.md("""
     ### Wealth, across households and in the aggregate
-
-    Households save more when saving pays more, so the economy's supply of assets slopes up. Those with tertiary education
-    are more patient and save more at every return. S is left out of the asset supply curve, which it barely moves.
     """),
         mo.hstack(_charts, wrap=True, justify="start", gap=1.5),
     ]
+    if _supply is not None:
+        _out.append(mo.accordion({"Asset supply: how saving responds to the return": mo.vstack([mo.md("""
+    Households save more when saving pays more, so the economy's supply of assets slopes up. Those with tertiary education
+    are more patient and save more at every return. S is left out of the asset supply curve, which it barely moves.
+    """), _supply])}))
     if _place:
         _out += [mo.md("**With E on**, each country is made of cities, towns and suburbs, and rural areas, which differ in their labour markets." + _note),
                  mo.hstack(_place, wrap=True, justify="start", gap=1.5)]
@@ -456,8 +566,7 @@ def _(BLUE, GREY, NAMES, ORANGE, R, alt, cc, finish, mo, pd):
 
     For a change that lasts, I compare the economy before and after it has settled, with gain and agency on. The bars count
     each effect in points of life satisfaction (0 to 10) for {NAMES[cc]}. A model of consumption alone would see only the
-    blue bars. Across the three countries it would miss between a third and a half of the cost of greater job insecurity,
-    and still 30 to 38 per cent if dread is left out altogether.
+    blue bars. The first chart is the result at the top of the page, term by term.
 
     Dread is shown at two sizes. The bar takes the model's own fall in consumption on losing a job, which is too large. The
     dark mark shrinks that fall to the one measured in Swedish registers, with households' choices held.
@@ -471,6 +580,10 @@ def _(BLUE, GREY, NAMES, ORANGE, R, alt, cc, finish, mo, pd):
 
     The cost of greater job insecurity is the safer result, since most of it does not rest on dread. In both charts wages and
     the interest rate do not respond, and the model probably makes insurance look more valuable than it is.
+
+    S and E are left out of these charts. With S on as well, which I ran for Germany, every result moves by at most 6 per
+    cent. With E on, greater job insecurity costs about the same per head in every type of place in France and Italy, while
+    German cities lose about twice as much as rural areas in consumption and in the gap of those out of work.
     """),
     ])
     return
@@ -486,12 +599,14 @@ def _(mo):
     saved results: the model itself is written in Julia and takes from minutes to hours to solve.
 
     This page uses data from the Eurosystem Household Finance and Consumption Survey. Results are aggregates, and cells with
-    fewer than 30 households are suppressed.
+    fewer than 30 households are suppressed. The life satisfaction gap uses the European Social Survey, rounds 6, 7, 10
+    and 11.
 
     - Aiyagari, S. R. (1994). Uninsured idiosyncratic risk and aggregate saving. *Quarterly Journal of Economics* 109(3).
     - Conway, A. (2020). Wellbeing and macroeconomics: a SAGE approach. Master's thesis, Sciences Po.
     - Fagereng, A., Holm, M. B. and Natvik, G. J. (2021). MPC heterogeneity and household balance sheets. *American Economic
       Journal: Macroeconomics* 13(4).
+    - HM Treasury (2021). *Wellbeing guidance for appraisal: supplementary Green Book guidance*. London.
     - Huggett, M. (1993). The risk-free rate in heterogeneous-agent incomplete-insurance economies. *Journal of Economic
       Dynamics and Control* 17(5-6).
     - Kolsrud, J., Landais, C., Nilsson, P. and Spinnewijn, J. (2018). The optimal timing of unemployment benefits: theory and
