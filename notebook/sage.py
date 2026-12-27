@@ -102,7 +102,7 @@ def _(AQUA, BLUE, ORANGE, R, alt, finish, math, mo, pd):
       consumption would fall.
 
     **How far to trust it.** Dread is the least certain part, because the model makes consumption fall too far when a job is
-    lost. Without any dread, the share beyond income is still 30 to 38 per cent. That rests on the survey gap alone, which
+    lost (section 6). Without any dread, the share beyond income is still 30 to 38 per cent. That rests on the survey gap alone, which
     compares different people at one time, so part of it may reflect who becomes unemployed.
     """),
     ])
@@ -144,19 +144,6 @@ def _(mo):
 
 
 @app.cell
-def _(mo):
-    mo.md(r"""
-    ## 2. The model in its paces
-
-    Choose a country and switch the dimensions on. Agency is on to begin with. Every parameter is held at its value in the
-    full model, so a switch shows what a dimension does and nothing else. Solid lines are the economy you have chosen, and
-    dashed lines the same economy with gain alone. When a switch leaves a curve where it was, the two lie on top of each
-    other, which is itself a result: that dimension does not work through that choice.
-    """)
-    return
-
-
-@app.cell
 def _(NAMES, mo):
     country = mo.ui.dropdown({v: k for k, v in NAMES.items()}, value="Germany", label="Country")
     on_S = mo.ui.switch(label="S, solidarity")
@@ -164,43 +151,7 @@ def _(NAMES, mo):
     on_E = mo.ui.switch(label="E, environment")
     status = mo.ui.dropdown({"in work": 0, "out of work and looking": 1}, value="in work", label="Choices of households")
     controls = mo.hstack([country, on_S, on_A, on_E, status], justify="start", gap=2, wrap=True)
-    controls
     return controls, country, on_A, on_E, on_S, status
-
-
-@app.cell
-def _(country, mo, on_A, on_E, on_S, status):
-    # the same switches again, kept in view while scrolling
-    mo.sidebar(mo.vstack([country, on_S, on_A, on_E, status]))
-    return
-
-
-@app.cell
-def _(mo):
-    mo.md(r"""
-    **What each switch does.**
-
-    - **S, solidarity,** changes who takes part in community life, and little else. Taking part draws on time and on
-      whether others take part, so S neither deepens a shock to jobs nor softens it.
-    - **A, agency,** changes the most: how much households save, how hard they look for work, and what insecurity costs
-      them.
-    - **E, environment,** adds charts by type of place further down and leaves the curves as they are. Each type of place is
-      solved as an economy of its own, and together they leave the national share living hand to mouth within 0.006 of its
-      target.
-    """)
-    return
-
-
-@app.cell
-def _(NAMES, R, country, mo, on_A, on_S, status):
-    cfg = "G" + ("S" if on_S.value else "") + ("A" if on_A.value else "")
-    cc = country.value
-    X = R["main"].get(f"{cc}_{cfg}_at_GSA")
-    X0 = R["main"].get(f"{cc}_G_at_GSA")
-    mo.stop(X is None or X0 is None, mo.callout(mo.md(f"The results for {NAMES[cc]} with {cfg} are not in the results file yet."), kind="warn"))
-    st = status.value
-    label_on = " + ".join(cfg)
-    return X, X0, cc, cfg, label_on, st
 
 
 @app.cell
@@ -249,6 +200,237 @@ def _(BLUE, H, ORANGE, W, alt, finish, label_on, pd):
         return finish((line + hover).properties(width=W, height=H, title=alt.Title(title, subtitle=sub)))
 
     return (curves,)
+
+
+@app.cell
+def _(country, mo, on_A, on_E, on_S, status):
+    # the same switches again, kept in view while scrolling
+    mo.sidebar(mo.vstack([country, on_S, on_A, on_E, status]))
+    return
+
+
+@app.cell
+def _(country):
+    cc = country.value
+    return (cc,)
+
+
+@app.cell
+def _(country, mo):
+    mo.vstack([
+        mo.md("""
+    ## 2. The base model against the data
+
+    Start by choosing a country here, and that choice of country carries through the rest of the page.
+    """),
+        country,
+    ])
+    return
+
+
+@app.cell
+def _(NAMES, ORANGE, BLUE, R, W, alt, cc, finish, mo, pd):
+    Y = R["main"].get(f"{cc}_G_at_G")
+    mo.stop(Y is None, mo.md("The fitted economy is not in the results file yet."))
+    _d = pd.DataFrame(R["data"][cc]); _m = Y["moments"]
+
+    def _get(moment, group):
+        r = _d[(_d.moment == moment) & (_d.group == group)].iloc[0]
+        return r.value, r.se
+
+    _h, _r, _nr = "htm_model_narrow_total", "liquid_kvw_to_disposable_income_ratio_of_medians", "not retired"
+
+    def _pair(rows, title, sub, fmt=".0%"):
+        df = pd.DataFrame([dict(what=w, source=s, value=v, lo=lo, hi=hi) for w, mod, (v0, se) in rows
+                           for s, v, lo, hi in (("model", mod, mod, mod), ("data", v0, v0 - 1.96 * se, v0 + 1.96 * se))])
+        order = [r[0] for r in rows]
+        base = alt.Chart(df).encode(y=alt.Y("what:N", sort=order, title=None, axis=alt.Axis(labelLimit=190)),
+                                    color=alt.Color("source:N", scale=alt.Scale(domain=["model", "data"], range=[BLUE, ORANGE])))
+        ci = base.transform_filter("datum.source == 'data'").mark_rule(strokeWidth=2).encode(x=alt.X("lo:Q", title=None, axis=alt.Axis(format=fmt, tickCount=5)), x2="hi:Q")
+        pt = base.mark_point(size=90, filled=True, opacity=1).encode(x=alt.X("value:Q", scale=alt.Scale(zero=True)), shape=alt.Shape("source:N", scale=alt.Scale(domain=["model", "data"], range=["circle", "diamond"])),
+                                                         tooltip=["what:N", "source:N", alt.Tooltip("value:Q", format=".3f")])
+        return finish((ci + pt).properties(width=W, height=38 * len(rows) + 10, title=alt.Title(title, subtitle=sub)))
+
+    _fitted = [("hand to mouth, all", _m["hand_to_mouth"], _get(_h, _nr)),
+               ("hand to mouth, below tertiary", _m["hand_to_mouth_low"], _get(_h, "below tertiary")),
+               ("hand to mouth, tertiary", _m["hand_to_mouth_high"], _get(_h, "tertiary"))]
+    _wealth = [("all", _m["median_ratio"], _get(_r, _nr)), ("below tertiary", _m["median_ratio_low"], _get(_r, "below tertiary")), ("tertiary", _m["median_ratio_high"], _get(_r, "tertiary"))]
+    _mpc = [("all households", _m["mpc12"], _get("mpc_mean", _nr))] + [
+        (f"wealth quintile {i + 1}", Y["mpc_quintile"][i], _get("mpc_mean", f"Q{i + 1}")) for i in range(5)]
+    # the whole distribution of liquid wealth: percentiles over the median income, and the Lorenz curve
+    _q = [(int(r.moment.split("_p")[1][:2]), r.value) for r in _d[_d.moment.str.match(r"liquid_kvw_p\d\d_")].itertuples()]
+    _pq = pd.DataFrame([dict(p=k, value=Y["percentiles"][k - 1] / _m["median_income"], source="model") for k in range(1, 91)]
+                       + [dict(p=k, value=v, source="data") for k, v in sorted(_q) if k <= 90])
+    _lz = [(int(r.moment.split("lorenz")[1]), r.value) for r in _d[_d.moment.str.match(r"liquid_kvw_pos_lorenz")].itertuples()]
+    _lq = pd.DataFrame([dict(p=i, value=v, source="model") for i, v in enumerate(Y["lorenz"])] + [dict(p=0, value=0.0, source="data")]
+                       + [dict(p=k, value=v, source="data") for k, v in sorted(_lz)] + [dict(p=100, value=1.0, source="data")])
+
+    def _dist(df, title, sub, y, fmt, xt):
+        c = alt.Chart(df).encode(x=alt.X("p:Q", title=xt, axis=alt.Axis(tickCount=5)), y=alt.Y("value:Q", title=y, axis=alt.Axis(format=fmt, tickCount=5)),
+                                 color=alt.Color("source:N", scale=alt.Scale(domain=["model", "data"], range=[BLUE, ORANGE])),
+                                 tooltip=["source:N", alt.Tooltip("p:Q", title="percentile"), alt.Tooltip("value:Q", format=".3f")])
+        return finish((c.mark_line(strokeWidth=2) + c.transform_filter("datum.source == 'data'").mark_point(size=60, filled=True, opacity=1)).properties(
+            width=W, height=200, title=alt.Title(title, subtitle=sub)))
+
+    _dc = _dist(_pq, "Tested: liquid wealth by percentile", "over median disposable income, up to the 90th", "years of median income", ".1f", "percentile of households")
+    _dl = _dist(_lq, "Tested: concentration", "share of liquid wealth held by the poorest", "share of liquid wealth", ".0%", "per cent of households, poorest first")
+    _ml, _mh, _dl_, _dh = _m["median_ratio_low"], _m["median_ratio_high"], _get(_r, "below tertiary")[0], _get(_r, "tertiary")[0]
+    _edu = (f"The order by education is also reversed: median liquid wealth is {_ml:.2f} years of income below tertiary education and {_mh:.2f} with it, against {_dl_:.2f} and {_dh:.2f} in the survey."
+            if _ml > _mh else f"The median with tertiary education is {_mh:.2f} years of income, against {_dh:.2f} in the survey.")
+    _mpcs = [R["main"][f"{_c}_G_at_G"]["moments"]["mpc12"] for _c in NAMES]
+    _htms = [R["main"][f"{_c}_G_at_G"]["moments"]["hand_to_mouth"] for _c in NAMES]
+    _w = Y["windfall"]
+    _years = pd.DataFrame([dict(year=f"year {k + 1}", share=sum(_w[4 * k : 4 * k + 4])) for k in range(5)])
+    _yb = alt.Chart(_years).encode(x=alt.X("year:N", title=None, axis=alt.Axis(labelAngle=0)), y=alt.Y("share:Q", title="share spent", axis=alt.Axis(format=".0%", tickCount=5)))
+    _yc = finish((_yb.mark_bar(color=BLUE, cornerRadiusEnd=3, size=30) + _yb.mark_text(dy=-8, color="#444444").encode(text=alt.Text("share:Q", format=".0%"))).properties(
+        width=W, height=200, title=alt.Title("A windfall, year by year", subtitle="Norwegian lotteries: 52% in the first year, about 90% over five")))
+    mo.vstack([
+        mo.md(f"""
+    ### Against the data
+
+    Here gain alone is fitted to {NAMES[cc]}, as it would be used. Patience is the only thing fitted, and it is matched to the
+    first panel, so agreement there is by construction. **The other panels were not used in fitting** and are the tests.
+    """),
+        mo.hstack([_pair(_fitted, "Fitted", "matched by construction"),
+                   _pair(_wealth, "Tested: median liquid wealth", "over the group's median disposable income"),
+                   _pair(_mpc, "Tested: propensity to consume", "share of a month's income spent within a year"), _dc, _dl, _yc], wrap=True, justify="start", gap=1.5),
+        mo.md(f"""
+    What the model gets wrong for {NAMES[cc]} in the base model, which matters for how it should be used:
+
+    - **The top of the wealth distribution is missing.** The richest tenth hold {1 - Y["lorenz"][90]:.0%} of liquid wealth, against
+      {1 - dict(_lz)[90]:.0%} in the survey. {_edu}
+    - **Spending falls too steeply with wealth.** From the second to the richest fifth the propensity to consume goes from
+      {Y["mpc_quintile"][1]:.2f} to {Y["mpc_quintile"][4]:.2f}, against {_get("mpc_mean", "Q2")[0]:.2f} to {_get("mpc_mean", "Q5")[0]:.2f} in the survey. The poorest fifth spend {Y["mpc_quintile"][0]:.2f}, against
+      {_get("mpc_mean", "Q1")[0]:.2f}, and all households together {_m["mpc12"]:.2f}, against {_get("mpc_mean", _nr)[0]:.2f}.
+
+    Data: HFCS 2021, households whose reference person is not retired (wealth quintiles are of all households), bars for 95
+    per cent confidence intervals. Lottery evidence: Fagereng, Holm and Natvik (2021), as read in their 2019 working paper.
+    """),
+        mo.md(f"""
+    ### In line with other models of its kind
+
+    Kaplan and Violante (2022) find that models with a single asset give a yearly propensity to consume of 0.59 when 14 per
+    cent of households live hand to mouth and 0.77 when 37 per cent do. Mine gives {min(_mpcs):.2f} to {max(_mpcs):.2f} across the three
+    countries, with {min(_htms):.0%} to {max(_htms):.0%} living hand to mouth, so its high propensities are of the kind this family
+    produces. France sits inside their range, while Germany and Italy lie below it for the share living hand to mouth that they have. The
+    comparison is loose, since theirs is a windfall of 500 dollars and mine is a month of the household's own income.
+    Their two-asset models also hold people with a house or a pension and little cash, the wealthy hand-to-mouth of
+    Kaplan, Violante and Weidner (2014), whom a single asset cannot show.
+    """),
+    ])
+    return
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
+    ## 3. Adding each dimension
+
+    Each economy here is fitted again after a dimension is added, so all four match the share living hand to mouth. An
+    economic model with more in it still has to fit the economy, and this section asks what else moves when it does.
+    """)
+    return
+
+
+@app.cell
+def _(BLUE, NAMES, ORANGE, R, alt, cc, finish, mo, pd):
+    _configs = {"G": "G_at_G", "G + S": "GS_at_GS", "G + A": "GA_at_GSA", "G + S + A": "GSA_at_GSA"}
+    _m = {_n: R["main"][f"{cc}_{_k}"]["moments"] for _n, _k in _configs.items()}
+    _d = pd.DataFrame(R["data"][cc])
+
+    def _survey(moment):
+        r = _d[(_d.moment == moment) & (_d.group == "not retired")].iloc[0]
+        return r.value, r.se
+
+    def _dots(key, title, sub, survey=None, names=False, fmt=".0%"):
+        df = pd.DataFrame([dict(economy=n, source="model", value=m[key]) for n, m in _m.items()])
+        color = alt.Color("source:N", scale=alt.Scale(domain=["model", "survey"], range=[BLUE, ORANGE]), legend=alt.Legend(symbolOpacity=1) if names else None)
+        x = alt.X("value:Q", title=None, scale=alt.Scale(zero=True), axis=alt.Axis(format=fmt, tickCount=4))
+        layers = []
+        if survey:
+            v, se = _survey(survey)
+            s = alt.Chart(pd.DataFrame([dict(source="survey", value=v, lo=v - 1.96 * se, hi=v + 1.96 * se)]))
+            tip = [alt.Tooltip("value:Q", format=".3f", title="survey"), alt.Tooltip("lo:Q", format=".3f", title="from"), alt.Tooltip("hi:Q", format=".3f", title="to")]
+            layers += [s.mark_rect(opacity=0.18).encode(x=alt.X("lo:Q", title=None), x2="hi:Q", color=color, tooltip=tip),
+                       s.mark_rule(strokeWidth=2).encode(x=x, color=color, tooltip=tip)]
+        layers.append(alt.Chart(df).mark_point(size=90, filled=True, opacity=1, shape="circle").encode(
+            x=x, y=alt.Y("economy:N", sort=list(_configs), title=None, axis=alt.Axis(labels=names, ticks=names)), color=color,
+            tooltip=["economy:N", alt.Tooltip("value:Q", format=".3f")]))
+        chart = finish(alt.layer(*layers).properties(width=108, height=162, title=alt.Title(title, subtitle=sub)))
+        return mo.as_html(chart).style({"width": "185px" if names else "148px"})  # three fit side by side
+
+    _g, _a = _m["G"], _m["G + A"]
+    if cc == "FR":
+        _agency = "fear enters wellbeing only and leaves choices alone, so little moves"
+    else:
+        _gap = [abs(_q["mpc12"] - _survey("mpc_mean")[0]) for _q in (_g, _a)]
+        _way = "closer to" if _gap[1] < _gap[0] else "further from"
+        _verb = lambda k: "goes up" if _a[k] > _g[k] else "goes down"
+        _both = (f"both spending out of a windfall and the fall on job loss go up ({_g['mpc12']:.2f} to {_a['mpc12']:.2f} and {_g['fall_on_job_loss']:.2f} to {_a['fall_on_job_loss']:.2f})"
+                 if _a["mpc12"] > _g["mpc12"] and _a["fall_on_job_loss"] > _g["fall_on_job_loss"] else
+                 f"spending out of a windfall {_verb('mpc12')} ({_g['mpc12']:.2f} to {_a['mpc12']:.2f}) and the fall on job loss {_verb('fall_on_job_loss')} ({_g['fall_on_job_loss']:.2f} to {_a['fall_on_job_loss']:.2f})")
+        _agency = (f"fear of losing the job makes households save more, so a match to the same share living hand to mouth needs less patience, "
+                   f"and {_both}. In {NAMES[cc]} the propensity moves {_way} the survey")
+    mo.vstack([
+        mo.hstack([_dots("hand_to_mouth", ["Living hand", "to mouth"], ["matched by", "construction"], "htm_model_narrow_total", names=True),
+                   _dots("mpc12", ["Propensity", "to consume"], ["tested, over", "twelve months"], "mpc_mean"),
+                   _dots("fall_on_job_loss", ["Fall in spending", "on losing a job"], ["first twenty weeks,", "tested in section 6"])],
+                  wrap=True, justify="start", gap=1),
+        mo.md(f"""
+    | Dimension | What it explains | What it does to the economic fit in {NAMES[cc]} |
+    |:---|:---|:---|
+    | **S** | Who takes part in community life, and how that depends on others | Nothing moves |
+    | **A** | What insecurity costs, how hard people look for work, and how they respond to benefits | {_agency[0].upper() + _agency[1:]} |
+    | **E** | Differences between cities, towns and rural areas | Solved at the national parameters, the national share living hand to mouth stays within 0.006 of its target |
+    """),
+    ])
+    return
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
+    ## 4. What each dimension does
+
+    Choose a country and switch the dimensions on. Agency is on to begin with. Every parameter is held at its value in the
+    full model, so a switch shows what a dimension does and nothing else. This differs from section 3, where each economy was fitted
+    again. Solid lines are the economy you have chosen, and dashed lines the same economy with gain alone. When a switch leaves a curve where it was, the two lie on top of each
+    other, which is itself a result: that dimension does not work through that choice.
+    """)
+    return
+
+
+@app.cell
+def _(controls):
+    controls
+    return
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
+    **What each switch does.**
+
+    - **S, solidarity,** changes who takes part in community life, and little else. Taking part draws on time and on
+      whether others take part, so S neither deepens a shock to jobs nor softens it.
+    - **A, agency,** changes the most: how much households save, how hard they look for work, and what insecurity costs
+      them.
+    - **E, environment,** adds charts by type of place further down and leaves the curves as they are. Each type of place is
+      solved as an economy of its own, and together they leave the national share living hand to mouth within 0.006 of its
+      target.
+    """)
+    return
+
+
+@app.cell
+def _(NAMES, R, cc, mo, on_A, on_S, status):
+    cfg = "G" + ("S" if on_S.value else "") + ("A" if on_A.value else "")
+    X = R["main"].get(f"{cc}_{cfg}_at_GSA")
+    X0 = R["main"].get(f"{cc}_G_at_GSA")
+    mo.stop(X is None or X0 is None, mo.callout(mo.md(f"The results for {NAMES[cc]} with {cfg} are not in the results file yet."), kind="warn"))
+    st = status.value
+    label_on = " + ".join(cfg)
+    return X, X0, cfg, label_on, st
 
 
 @app.cell
@@ -399,98 +581,9 @@ def _(BLUE, GREY, H, ORANGE, R, W, X, X0, alt, cc, cfg, finish, label_on, mo, on
 
 
 @app.cell
-def _(NAMES, ORANGE, BLUE, R, W, alt, cc, cfg, finish, mo, on_S, pd):
-    Y = R["main"].get(f"{cc}_{cfg}_at_{'GSA' if 'A' in cfg else cfg}")
-    mo.stop(Y is None, mo.md("The fitted economy is not in the results file yet."))
-    _d = pd.DataFrame(R["data"][cc]); _m = Y["moments"]
-
-    def _get(moment, group):
-        r = _d[(_d.moment == moment) & (_d.group == group)].iloc[0]
-        return r.value, r.se
-
-    _h, _r, _nr = "htm_model_narrow_total", "liquid_kvw_to_disposable_income_ratio_of_medians", "not retired"
-
-    def _pair(rows, title, sub, fmt=".0%"):
-        df = pd.DataFrame([dict(what=w, source=s, value=v, lo=lo, hi=hi) for w, mod, (v0, se) in rows
-                           for s, v, lo, hi in (("model", mod, mod, mod), ("data", v0, v0 - 1.96 * se, v0 + 1.96 * se))])
-        order = [r[0] for r in rows]
-        base = alt.Chart(df).encode(y=alt.Y("what:N", sort=order, title=None, axis=alt.Axis(labelLimit=190)),
-                                    color=alt.Color("source:N", scale=alt.Scale(domain=["model", "data"], range=[BLUE, ORANGE])))
-        ci = base.transform_filter("datum.source == 'data'").mark_rule(strokeWidth=2).encode(x=alt.X("lo:Q", title=None, axis=alt.Axis(format=fmt, tickCount=5)), x2="hi:Q")
-        pt = base.mark_point(size=90, filled=True, opacity=1).encode(x=alt.X("value:Q", scale=alt.Scale(zero=True)), shape=alt.Shape("source:N", scale=alt.Scale(domain=["model", "data"], range=["circle", "diamond"])),
-                                                         tooltip=["what:N", "source:N", alt.Tooltip("value:Q", format=".3f")])
-        return finish((ci + pt).properties(width=W, height=38 * len(rows) + 10, title=alt.Title(title, subtitle=sub)))
-
-    _fitted = [("hand to mouth, all", _m["hand_to_mouth"], _get(_h, _nr)),
-               ("hand to mouth, below tertiary", _m["hand_to_mouth_low"], _get(_h, "below tertiary")),
-               ("hand to mouth, tertiary", _m["hand_to_mouth_high"], _get(_h, "tertiary"))]
-    if on_S.value:
-        _p = R["participation"][cc]
-        _fitted += [("taking part, below tertiary", _m["taking_part_low"], (float(_p["part_low"]), 0.0)), ("taking part, tertiary", _m["taking_part_high"], (float(_p["part_high"]), 0.0))]
-    _wealth = [("all", _m["median_ratio"], _get(_r, _nr)), ("below tertiary", _m["median_ratio_low"], _get(_r, "below tertiary")), ("tertiary", _m["median_ratio_high"], _get(_r, "tertiary"))]
-    _mpc = [("all households", _m["mpc12"], _get("mpc_mean", _nr))] + [
-        (f"wealth quintile {i + 1}", Y["mpc_quintile"][i], _get("mpc_mean", f"Q{i + 1}")) for i in range(5)]
-    # the whole distribution of liquid wealth: percentiles over the median income, and the Lorenz curve
-    _q = [(int(r.moment.split("_p")[1][:2]), r.value) for r in _d[_d.moment.str.match(r"liquid_kvw_p\d\d_")].itertuples()]
-    _pq = pd.DataFrame([dict(p=k, value=Y["percentiles"][k - 1] / _m["median_income"], source="model") for k in range(1, 91)]
-                       + [dict(p=k, value=v, source="data") for k, v in sorted(_q) if k <= 90])
-    _lz = [(int(r.moment.split("lorenz")[1]), r.value) for r in _d[_d.moment.str.match(r"liquid_kvw_pos_lorenz")].itertuples()]
-    _lq = pd.DataFrame([dict(p=i, value=v, source="model") for i, v in enumerate(Y["lorenz"])] + [dict(p=0, value=0.0, source="data")]
-                       + [dict(p=k, value=v, source="data") for k, v in sorted(_lz)] + [dict(p=100, value=1.0, source="data")])
-
-    def _dist(df, title, sub, y, fmt, xt):
-        c = alt.Chart(df).encode(x=alt.X("p:Q", title=xt, axis=alt.Axis(tickCount=5)), y=alt.Y("value:Q", title=y, axis=alt.Axis(format=fmt, tickCount=5)),
-                                 color=alt.Color("source:N", scale=alt.Scale(domain=["model", "data"], range=[BLUE, ORANGE])),
-                                 tooltip=["source:N", alt.Tooltip("p:Q", title="percentile"), alt.Tooltip("value:Q", format=".3f")])
-        return finish((c.mark_line(strokeWidth=2) + c.transform_filter("datum.source == 'data'").mark_point(size=60, filled=True, opacity=1)).properties(
-            width=W, height=200, title=alt.Title(title, subtitle=sub)))
-
-    _dc = _dist(_pq, "Tested: liquid wealth by percentile", "over median disposable income, up to the 90th", "years of median income", ".1f", "percentile of households")
-    _dl = _dist(_lq, "Tested: concentration", "share of liquid wealth held by the poorest", "share of liquid wealth", ".0%", "per cent of households, poorest first")
-    _ml, _mh, _dl_, _dh = _m["median_ratio_low"], _m["median_ratio_high"], _get(_r, "below tertiary")[0], _get(_r, "tertiary")[0]
-    _edu = (f"The order by education is also reversed: median liquid wealth is {_ml:.2f} years of income below tertiary education and {_mh:.2f} with it, against {_dl_:.2f} and {_dh:.2f} in the survey."
-            if _ml > _mh else f"The median with tertiary education is {_mh:.2f} years of income, against {_dh:.2f} in the survey.")
-    _w = Y["windfall"]
-    _years = pd.DataFrame([dict(year=f"year {k + 1}", share=sum(_w[4 * k : 4 * k + 4])) for k in range(5)])
-    _yb = alt.Chart(_years).encode(x=alt.X("year:N", title=None, axis=alt.Axis(labelAngle=0)), y=alt.Y("share:Q", title="share spent", axis=alt.Axis(format=".0%", tickCount=5)))
-    _yc = finish((_yb.mark_bar(color=BLUE, cornerRadiusEnd=3, size=30) + _yb.mark_text(dy=-8, color="#444444").encode(text=alt.Text("share:Q", format=".0%"))).properties(
-        width=W, height=200, title=alt.Title("A windfall, year by year", subtitle="Norwegian lotteries: 52% in the first year, about 90% over five")))
-    mo.vstack([
-        mo.md(f"""
-    ### Against the data
-
-    Here each economy is fitted again to {NAMES[cc]}, as it would be used. Patience is chosen to match the first panel, so
-    agreement there is by construction. **The other panels were not used in fitting** and are the tests.
-    """),
-        mo.hstack([_pair(_fitted, "Fitted", "matched by construction"),
-                   _pair(_wealth, "Tested: median liquid wealth", "over the group's median disposable income"),
-                   _pair(_mpc, "Tested: propensity to consume", "share of a month's income spent within a year"), _dc, _dl, _yc], wrap=True, justify="start", gap=1.5),
-        mo.md(f"""
-    What the model gets wrong for {NAMES[cc]} in this economy, which matters for how it should be used:
-
-    - **The top of the wealth distribution is missing.** The richest tenth hold {1 - Y["lorenz"][90]:.0%} of liquid wealth, against
-      {1 - dict(_lz)[90]:.0%} in the survey. {_edu}
-    - **Spending falls too steeply with wealth.** From the second to the richest fifth the propensity to consume goes from
-      {Y["mpc_quintile"][1]:.2f} to {Y["mpc_quintile"][4]:.2f}, against {_get("mpc_mean", "Q2")[0]:.2f} to {_get("mpc_mean", "Q5")[0]:.2f} in the survey. The poorest fifth spend {Y["mpc_quintile"][0]:.2f}, against
-      {_get("mpc_mean", "Q1")[0]:.2f}, and all households together {_m["mpc12"]:.2f}, against {_get("mpc_mean", _nr)[0]:.2f}.
-    - **The fall in consumption on losing a job is too large**, here {_m['fall_on_job_loss']:.2f}, against 0.044 over the first
-      twenty weeks in Swedish registers (Kolsrud, Landais, Nilsson and Spinnewijn 2018). The model therefore overstates what
-      benefits are worth as insurance.
-
-    Total wealth is outside the model. It has liquid wealth only, so its distribution should not be compared with net wealth,
-    most of which is housing.
-
-    Data: HFCS 2021, households whose reference person is not retired (wealth quintiles are of all households), bars for 95
-    per cent confidence intervals. Lottery evidence: Fagereng, Holm and Natvik (2021), as read in their 2019 working paper.
-    """),
-    ])
-    return
-
-
-@app.cell
 def _(mo):
     mo.md(r"""
-    ## 3. Shocks and policy
+    ## 5. Shocks and policy
 
     Each shock below happens once, in the quarter marked zero, and nobody saw it coming. Nothing lasting changes, so
     households go on choosing as before from their new position, and the economy returns to where it started. Interest
@@ -548,6 +641,9 @@ def _(BLUE, GREY, NAMES, ORANGE, R, alt, cc, finish, mo, pd):
     _up = "unemployment benefits up 10 per cent"
     _b = _d[_d.scenario == _up]; _fin = -float(_s[(_s.scenario == _up) & (_s.term == "financing the benefits")].value.iloc[0])
     _full, _small = float(_b.full.sum()), float(_b.small.sum())
+    _verdict = (f"At the smaller size the gain from lower dread is below the cost of financing in {NAMES[cc]}, so the sign of the total depends on a fall in consumption that the model gets wrong."
+                if _small < _fin else
+                f"The gain from lower dread is above the cost of financing in {NAMES[cc]} at both sizes, although the total still rests on a fall in consumption that the model gets wrong.")
     _out = []
     for _n in _s.scenario.unique():
         _q = _s[_s.scenario == _n].assign(kind=lambda d: d.term.map(lambda t: "material" if ("consumption" in t or "financing" in t) else "beyond income"))
@@ -569,14 +665,13 @@ def _(BLUE, GREY, NAMES, ORANGE, R, alt, cc, finish, mo, pd):
     blue bars. The first chart is the result at the top of the page, term by term.
 
     Dread is shown at two sizes. The bar takes the model's own fall in consumption on losing a job, which is too large. The
-    dark mark shrinks that fall to the one measured in Swedish registers, with households' choices held.
+    dark mark shrinks that fall to the one measured in French bank accounts (section 6), with households' choices held. Germany and Italy borrow the French figure.
     """),
         mo.hstack(_out, wrap=True, justify="start", gap=1.5),
         mo.md(f"""
     **This page does not say whether benefits should rise.** For {NAMES[cc]}, the gain from lower dread when benefits go up is
-    {_full:.3f} points at the full size and {_small:.3f} at the smaller one, against {_fin:.3f} for paying for them. At the smaller
-    size the gain from lower dread is below the cost of financing in all three countries, so the sign of the total depends on
-    a fall in consumption that the model gets wrong. Neither size is a bound.
+    {_full:.3f} points at the full size and {_small:.3f} at the smaller one, against {_fin:.3f} for paying for them. {_verdict}
+    Neither size is a bound.
 
     The cost of greater job insecurity is the safer result, since most of it does not rest on dread. In both charts wages and
     the interest rate do not respond, and the model probably makes insurance look more valuable than it is.
@@ -586,6 +681,126 @@ def _(BLUE, GREY, NAMES, ORANGE, R, alt, cc, finish, mo, pd):
     German cities lose about twice as much as rural areas in consumption and in the gap of those out of work.
     """),
     ])
+    return
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
+    ## 6. How far to trust it
+    """)
+    return
+
+
+@app.cell
+def _(AQUA, BLUE, GREY, NAMES, ORANGE, R, alt, finish, mo, pd):
+    _k = pd.DataFrame(R["checks"])
+
+    def _cash(c, config):
+        return float(_k[(_k.kind == "cash") & (_k.country == c) & (_k.config == config) & (_k.measure == "mpc12")].value.iloc[0])
+
+    _narrow = {c: R["main"][f"{c}_G_at_G"]["moments"]["mpc12"] for c in NAMES}
+    _broad = {c: _cash(c, "G") for c in NAMES}
+    _surv, _rows = {}, []
+    _labels = ["model, narrow cash", "model, saving accounts counted", "survey"]
+    for c, n in NAMES.items():
+        _d = pd.DataFrame(R["data"][c])
+        r = _d[(_d.moment == "mpc_mean") & (_d.group == "not retired")].iloc[0]
+        _surv[c] = r.value
+        _rows += [dict(country=n, source=_labels[0], value=_narrow[c], lo=_narrow[c], hi=_narrow[c]),
+                  dict(country=n, source=_labels[1], value=_broad[c], lo=_broad[c], hi=_broad[c]),
+                  dict(country=n, source=_labels[2], value=r.value, lo=r.value - 1.96 * r.se, hi=r.value + 1.96 * r.se)]
+    _df = pd.DataFrame(_rows)
+    _base = alt.Chart(_df).encode(y=alt.Y("country:N", sort=["France", "Germany", "Italy"], title=None),
+                                  color=alt.Color("source:N", scale=alt.Scale(domain=_labels, range=[BLUE, AQUA, ORANGE])))
+    _line = alt.Chart(_df[_df.source != "survey"]).mark_line(color=GREY, strokeWidth=2).encode(
+        y=alt.Y("country:N", sort=["France", "Germany", "Italy"]), x="value:Q", detail="country:N")
+    _ci = _base.transform_filter("datum.source == 'survey'").mark_rule(strokeWidth=2).encode(
+        x=alt.X("lo:Q", title="share of a month's income spent within a year", axis=alt.Axis(format=".0%", tickCount=5)), x2="hi:Q")
+    _pt = _base.mark_point(size=90, filled=True, opacity=1).encode(
+        x=alt.X("value:Q", scale=alt.Scale(zero=True)), shape=alt.Shape("source:N", scale=alt.Scale(domain=_labels, range=["circle", "circle", "diamond"])),
+        tooltip=["country:N", "source:N", alt.Tooltip("value:Q", format=".3f")])
+    _chart = finish((_line + _ci + _pt).properties(width="container", height=150, title=alt.Title("Propensity to consume, two definitions of cash", subtitle="gain alone, over twelve months")))
+    mo.vstack([
+        mo.md("""
+    ### Spending out of a windfall
+    """),
+        mo.as_html(_chart).style({"width": "100%", "max-width": "640px"}),
+        mo.md(f"""
+    How much of this miss is the model's own depends on what counts as cash. The calibration follows Kaplan, Violante
+    and Weidner (2014) and leaves saving accounts out. In France these include the Livret A, which can be drawn on at once.
+    When I count them and fit again, the French propensity goes from {_narrow["FR"]:.2f} to {_broad["FR"]:.2f}, against {_surv["FR"]:.2f} in the survey, so about two thirds of the
+    French miss comes from the definition and a third is the model's own. The German one goes from {_narrow["DE"]:.2f} to {_broad["DE"]:.2f}, against {_surv["DE"]:.2f}, and
+    the Italian from {_narrow["IT"]:.2f} to {_broad["IT"]:.2f}, against {_surv["IT"]:.2f}, so the wider definition takes both of them below the survey. With agency on it gives {_cash("DE", "GA"):.2f} in Germany and {_cash("IT", "GA"):.2f} in Italy,
+    within about 0.05 of the survey in both. I show both definitions as a range and keep the narrow one, since choosing the definition country by country
+    would be fitting by hand. The wider definition has a cost of its own, because in France and Germany the median household then holds about half the
+    cash it does in the survey.
+
+    I also tested whether two groups with different patience would do better. The French propensity then falls
+    to 0.60 at best, and no mix in France or Italy also gives the right median wealth, so I keep a single patience for each level of education.
+    """),
+    ])
+    return
+
+
+@app.cell
+def _(BLUE, H, ORANGE, R, W, alt, finish, mo, pd):
+    _k = pd.DataFrame(R["checks"])
+
+    def _v(kind, c, variant, measure):
+        q = _k[(_k.kind == kind) & (_k.country == c) & (_k.variant == variant) & (_k.measure == measure)]
+        if kind == "loss":
+            q = q[q.config == "GA"]
+        return float(q.value.iloc[0])
+
+    _windows = {"first_quarter": "months 0 to 2", "second_quarter": "months 3 to 5", "six_months": "over six months"}
+    _df = pd.DataFrame([dict(window=n, source=s, value=_v(kind, "FR", w, "spending_fall"))
+                        for w, n in _windows.items() for s, kind in (("model", "loss"), ("study", "study"))])
+    _chart = finish(alt.Chart(_df).mark_bar(cornerRadiusEnd=3).encode(
+        x=alt.X("window:N", sort=list(_windows.values()), title=None, axis=alt.Axis(labelAngle=0)), xOffset=alt.XOffset("source:N", sort=["model", "study"]),
+        y=alt.Y("value:Q", title="fall in spending", axis=alt.Axis(format=".0%", tickCount=5)),
+        color=alt.Color("source:N", scale=alt.Scale(domain=["model", "study"], range=[BLUE, ORANGE])),
+        tooltip=["source:N", "window:N", alt.Tooltip("value:Q", format=".1%")]).properties(
+        width=W * 1.5, height=H, title=alt.Title("Spending after losing a job, France", subtitle="against the last quarter in work")))
+    _m, _s = _v("loss", "FR", "six_months", "spending_fall"), _v("study", "FR", "six_months", "spending_fall")
+    mo.vstack([
+        mo.md("""
+    ### The fall in spending on losing a job
+    """),
+        _chart,
+        mo.md(f"""
+    The best like-for-like evidence is French. Bonnet and co-authors (2024)
+    follow bank accounts of households out of work for at least six months, and find that spending falls by {_s:.0%} over
+    those months. Measured the same way the model gives {_m:.0%} for France, about one and a half times as much, most of
+    the gap coming in the first three months. In the data, a final settlement and slow adjustment hold spending up at first. Income also falls by less in the model, {_v("loss", "FR", "six_months", "income_fall"):.0%} against {_v("study", "FR", "six_months", "income_fall"):.0%}, so for
+    each euro of income lost the model's households cut spending about twice as much, {_v("loss", "FR", "six_months", "pass_through"):.2f} against {_v("study", "FR", "six_months", "pass_through"):.2f}. I have no such
+    study for Germany or Italy, where the model gives {_v("loss", "DE", "six_months", "spending_fall"):.0%} and {_v("loss", "IT", "six_months", "spending_fall"):.0%}. Swedish evidence ranges from 4 per cent over the
+    first twenty weeks (Kolsrud and co-authors 2018) to 13 per cent (Landais and Spinnewijn 2021). The model therefore overstates what benefits
+    are worth as insurance.
+
+    The French study also finds that households with little cash cut spending more for each euro lost. The model gives no
+    clear answer here, since its pattern reverses with the moment at which cash is measured, the start or the end of the last
+    quarter in work. I draw no conclusion from it.
+    """),
+    ])
+    return
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
+    ### What is left out
+
+    The top of the wealth distribution is missing from the model, as the comparison with the survey in section 2 shows.
+
+    Total wealth is outside the model. It has liquid wealth only, so its distribution should not be compared with net wealth,
+    most of which is housing.
+
+    Wages and the interest rate are fixed, so no result here includes how prices would respond to a shock or a policy.
+
+    The survey gap for people out of work compares different people at one time, so part of it may reflect who becomes
+    unemployed.
+    """)
     return
 
 
@@ -603,14 +818,21 @@ def _(mo):
     and 11.
 
     - Aiyagari, S. R. (1994). Uninsured idiosyncratic risk and aggregate saving. *Quarterly Journal of Economics* 109(3).
+    - Bonnet, O., Le Grand, F., Olivia, T., Ragot, X. and Wilner, L. (2024). The consumption response to unemployment:
+      evidence from French bank account data. *INSEE Documents de travail* 2024-23.
     - Conway, A. (2020). Wellbeing and macroeconomics: a SAGE approach. Master's thesis, Sciences Po.
     - Fagereng, A., Holm, M. B. and Natvik, G. J. (2021). MPC heterogeneity and household balance sheets. *American Economic
       Journal: Macroeconomics* 13(4).
     - HM Treasury (2021). *Wellbeing guidance for appraisal: supplementary Green Book guidance*. London.
     - Huggett, M. (1993). The risk-free rate in heterogeneous-agent incomplete-insurance economies. *Journal of Economic
       Dynamics and Control* 17(5-6).
+    - Kaplan, G. and Violante, G. L. (2022). The marginal propensity to consume in heterogeneous agent models. *Annual
+      Review of Economics* 14.
+    - Kaplan, G., Violante, G. L. and Weidner, J. (2014). The wealthy hand-to-mouth. *Brookings Papers on Economic Activity*
+      2014(1).
     - Kolsrud, J., Landais, C., Nilsson, P. and Spinnewijn, J. (2018). The optimal timing of unemployment benefits: theory and
       evidence from Sweden. *American Economic Review* 108(4-5).
+    - Landais, C. and Spinnewijn, J. (2021). The value of unemployment insurance. *Review of Economic Studies* 88(6).
     - Lima de Miranda, K. and Snower, D. J. (2020). Recoupling economic and social prosperity. *Global Perspectives* 1(1).
     """)
     return

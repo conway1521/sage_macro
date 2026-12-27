@@ -11,11 +11,11 @@ The model began as my master's thesis (Conway 2020) and was rebuilt in 2026 on t
 
 ## What the model shows
 
-The wellbeing account is in points of life satisfaction per head and per year, so it reads directly in WELLBYs. Dread of a change in one's job situation over the coming year costs 0.04 to 0.05 points per head at the model's own fall in consumption on job loss. That fall is four to five times the register evidence, and brought down to it, dread costs 0.005 to 0.009 points (`SAGE_Bewley/scripts/dread_rescaled.jl`). Taking part in community life adds about 0.01 to 0.02 points, air quality costs 0.05 to 0.10, and commuting at most 0.09 to 0.11. With places switched on, Germany's hand-to-mouth share rises from cities to rural areas, and the gradient comes from dread acting on households' choices.
+The wellbeing account is in points of life satisfaction per head and per year, so it reads directly in WELLBYs. Dread of a change in one's job situation over the coming year costs 0.04 to 0.05 points per head at the model's own fall in consumption on job loss. That fall is about one and a half times the one measured in French bank accounts, and brought down to it, dread costs 0.013 to 0.025 points (`SAGE_Bewley/scripts/dread_rescaled_scenarios.jl`). Taking part in community life adds about 0.01 to 0.02 points, air quality costs 0.05 to 0.10, and commuting at most 0.09 to 0.11. With places switched on, Germany's hand-to-mouth share rises from cities to rural areas, and the gradient comes from dread acting on households' choices.
 
 ## Limits
 
-The model note states them in full. The main ones are these. The model has one asset, so it cannot show households with housing or pension wealth and little cash. The marginal propensity to consume within twelve months is above the survey in France and Germany, and the fall in consumption on job loss is four to five times the Swedish register benchmark. The model is in partial equilibrium: the interest rate is the measured real return on deposits, held fixed because the three countries share a monetary policy, and wages are fixed. Policy results are comparisons of steady states.
+The model note states them in full. The main ones are these. The model has one asset, so it cannot show households with housing or pension wealth and little cash. The marginal propensity to consume within twelve months is above the survey in France and Germany, and the fall in spending on job loss is about one and a half times the French evidence. The model is in partial equilibrium: the interest rate is the measured real return on deposits, held fixed because the three countries share a monetary policy, and wages are fixed. Policy results are comparisons of steady states.
 
 ## Running it
 

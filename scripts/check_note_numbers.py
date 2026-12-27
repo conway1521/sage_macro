@@ -193,12 +193,46 @@ for col, c in enumerate(C):
             line = next(l for l in note if l.startswith(f"| {label}"))
             return nums(line.strip("|").split("|")[col + 1])[0]
         return f
-    check(f"7.3 {NAME[c]} k*", t5("k* "), lambda: result(r_, "k_star"), r_)
+    check(f"7.3 {NAME[c]} k*", t5("k at the Swedish"), lambda: result(r_, "k_star"), r_)
     check(f"7.3 {NAME[c]} dread k=1", t5("Dread, points per head and year, k = 1"),
           lambda: result(r_, "k1_dread_points"), r_)
     check(f"7.3 {NAME[c]} dread k=0.5", t5("Dread, k = 0.5"), lambda: result(r_, "k0p5_dread_points"), r_)
-    check(f"7.3 {NAME[c]} dread k=k*", t5("Dread, k = k*"), lambda: result(r_, "kstar_dread_points"), r_)
-    check(f"7.3 {NAME[c]} model's fall", t5("Model's fall"), lambda: result(BASE[c], "fall_kolsrud"), BASE[c])
+    check(f"7.3 {NAME[c]} dread k=k*", t5("Dread, at the Swedish"), lambda: result(r_, "kstar_dread_points"), r_)
+    check(f"7.3 {NAME[c]} model's fall", t5("Model's fall on the Swedish"), lambda: result(BASE[c], "fall_kolsrud"), BASE[c])
+
+# the same at the French fall over six months, and that fall itself (probe_v2_job_loss_six_months.jl)
+FRENCH = dict(FR="52070046293", DE="52070042152", IT="52070044186")
+SIX = {("FR", "G"): "52070029451", ("FR", "GA"): "52070031595", ("DE", "G"): "52070033708",
+       ("DE", "GA"): "52070035778", ("IT", "G"): "52070037943", ("IT", "GA"): "52070040320"}
+F = r"([-\d.]+)"
+SIXROW = rf",overall,income_fall,{F},{F},{F},cons_fall,{F},{F},{F},pass_through,{F},{F},{F}"
+for col, c in enumerate(C):
+    r_ = FRENCH[c]
+
+    def t6(label):
+        return lambda: nums(next(l for l in note if l.startswith(f"| {label}")).strip("|").split("|")[col + 1])[0]
+    check(f"7.3 {NAME[c]} k at the French fall", t6("k at the French"), lambda: result(r_, "k_star"), r_)
+    check(f"7.3 {NAME[c]} dread at the French fall", t6("Dread, at the French"),
+          lambda: result(r_, "base_kstar_total"), r_)
+    check(f"7.3 {NAME[c]} model's fall over six months", t6("Model's fall over six"),
+          lambda: get(SIX[c, "GA"], rf"^res,{c},GA{SIXROW}", 6), SIX[c, "GA"])
+for (c, cfg), r_ in SIX.items():
+    for k, g in enumerate((4, 5, 6, 3, 9)):
+        check(f"7.1 {NAME[c]} {cfg} six months, column {k + 1}",
+              cell("spending, months 0 to 2", f"{NAME[c]} {'G+A' if cfg == 'GA' else 'G'}, six months", k),
+              lambda: get(r_, rf"^res,{c},{cfg}{SIXROW}", g), r_)
+
+# 7.1 saving accounts counted as liquid
+BROAD = {("FR", "G"): "52056140970", ("DE", "G"): "52056152764", ("IT", "G"): "52056163492",
+         ("DE", "GA"): "52056174761", ("IT", "GA"): "52056186273"}
+for (c, cfg), pattern, k in ((("FR", "G"), r"MPC then falls from 0\.73 to ([\d.]+) under G", 1),
+                             (("DE", "G"), r"Germany's falls from 0\.54 to ([\d.]+) and", 1),
+                             (("IT", "G"), r"Italy's from 0\.41 to ([\d.]+), both", 1),
+                             (("DE", "GA"), r"With A on they are ([\d.]+) in Germany and ([\d.]+) in Italy", 1),
+                             (("IT", "GA"), r"With A on they are ([\d.]+) in Germany and ([\d.]+) in Italy", 2)):
+    r_ = BROAD[c, cfg]
+    check(f"7.1 {NAME[c]} {cfg} MPC, saving accounts counted", prose(pattern, k),
+          lambda: float(re.findall(r"MPC 12m ([\d.]+)", log(r_))[-1]), r_)
 
 # 7.5 places
 PL = {"G+E": G_RUN,
