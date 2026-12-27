@@ -6,9 +6,14 @@
 #
 #   SAGE_DREAD_CHOICE=1 julia --project=scripts/run_env scripts/dread_rescaled_scenarios.jl CODE [ECONOMY KSTAR]
 #
+# With ECONOMY `all` every economy runs at the KSTAR given, for another benchmark than the Swedish one: the French bank
+# account study's fall over six months out of work (0.1127, INSEE working paper 2024-23) over the model's own on the same
+# measure (probe_v2_job_loss_six_months.jl).
+#
 # With CODE alone the three economies run one after the other. France runs out of memory that way on a 16 GB runner, so
-# ECONOMY (base, jobloss or benefit) runs one of them, with KSTAR the k_star the baseline printed (ignored for base,
-# which computes it). The changes are then the differences of the levels printed by the separate runs.
+# ECONOMY (base, jobloss or benefit) runs one of them, with KSTAR the k* wanted. A KSTAR given is used for the
+# baseline too, and `nan` has the baseline compute the Swedish one. The changes are then the differences of the levels
+# printed by the separate runs.
 #
 # As in dread_rescaled.jl, households' choices are those of the full-dread solution and only the measured term is
 # rescaled: a measurement sensitivity, not a re-calibration. G+A only (with S the solution keeps no per-asset policies).
@@ -57,9 +62,9 @@ economies = [("base", cb),
              ("jobloss", SAGEConfig(c1; lumptax = cb.lumptax + UI0 - ui_only_tax_of(c1))),
              ("benefit", SAGEConfig(cb; rrU_vec = 1.10 .* cb.rrU_vec, floor_tax_given = F0))]
 
-if length(ARGS) == 3
+if length(ARGS) == 3 && ARGS[2] != "all"
     filter!(e -> e[1] == ARGS[2], economies)
-    isempty(economies) && error("ECONOMY must be base, jobloss or benefit, got $(ARGS[2])")
+    isempty(economies) && error("ECONOMY must be base, jobloss, benefit or all, got $(ARGS[2])")
 end
 
 function run_all(code, cfg, economies, kstar)
@@ -68,11 +73,11 @@ function run_all(code, cfg, economies, kstar)
         r = _solve(c, nothing; disk = false, any_thresholds = true)
         t = account_terms(code, cfg, c, r, true)
         res("$(name)_fall_on_job_loss", r.fall_kolsrud)
-        if name == "base"
+        if name == "base" && isnan(kstar)
             kstar = BENCH / r.fall_kolsrud
             isfinite(kstar) || error("no k*: the baseline's fall on job loss is $(r.fall_kolsrud)")
-            res("k_star", kstar)
         end
+        name == "base" && res("k_star", kstar)
         @everywhere GC.gc()
         d = dread_at_k(c, r, [1.0, 0.5, kstar])
         for (key, f) in (("dread", :total), ("dread_in_work", :in_work), ("dread_out_of_work", :out_of_work))

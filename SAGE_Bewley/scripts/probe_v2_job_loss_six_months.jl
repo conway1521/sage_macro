@@ -9,6 +9,10 @@
 #   B: those of A still in insured unemployment in the second quarter; every sum, the earlier quarters' included, is
 #      weighted by that survival probability, which depends on assets where search is on.
 #
+# The quartiles are cut twice: on wealth at the start of the last quarter in work, and on wealth at its end, which is
+# what the household carries out of the job. The first sort picks out households rebuilding or running down a buffer in
+# that quarter, so their pre-loss spending is off its usual level and the gradient by wealth is partly mean reversion.
+#
 # Disposable income: labour income after tax and subsidy, plus transfers and benefits, plus the means-tested floor's
 # top-up, less the lump tax, averaged over the participation choice; wealth and interest are left out. Consumption is
 # spending (p.pc times real consumption), so that the pass-through is euro for euro.
@@ -65,6 +69,7 @@ using Printf
     (any(U1) && any(U2)) || error("no first and second quarter of insured unemployment in the state space")
     A = zeros(na, 5)      # mass, pre-loss spending, pre-loss income, quarter-1 spending, quarter-1 income
     B = zeros(na, 7)      # mass, pre-loss spending and income, quarter-1 spending and income, quarter-2 spending and income
+    E = zeros(na, 7)      # as B, by the node of wealth at the end of the last quarter in work
     for s in 1:ns
         empv[s] || continue
         for i in 1:na
@@ -79,15 +84,18 @@ using Printf
                     step!(j, s2) do q2, k2, wk2, s3
                         U2[s3] || return
                         n = mm * q2
-                        B[i, 1] += n; B[i, 2] += n * c0; B[i, 3] += n * y0; B[i, 4] += n * c1; B[i, 5] += n * y1
-                        B[i, 6] += n * (wk2 * spend[k2, s3] + (1 - wk2) * spend[k2+1, s3])
-                        B[i, 7] += n * (wk2 * yd[k2, s3] + (1 - wk2) * yd[k2+1, s3])
+                        c2 = wk2 * spend[k2, s3] + (1 - wk2) * spend[k2+1, s3]
+                        y2 = wk2 * yd[k2, s3] + (1 - wk2) * yd[k2+1, s3]
+                        for (M, r) in ((B, i), (E, j))
+                            M[r, 1] += n; M[r, 2] += n * c0; M[r, 3] += n * y0; M[r, 4] += n * c1; M[r, 5] += n * y1
+                            M[r, 6] += n * c2; M[r, 7] += n * y2
+                        end
                     end
                 end
             end
         end
     end
-    (A = A, B = B, a = collect(a), K = agency_summary(p, sol).kolmass[1:5])
+    (A = A, B = B, E = E, a = collect(a), K = agency_summary(p, sol).kolmass[1:5])
 end
 
 length(ARGS) >= 2 || error("usage: CODE CFG [smoke]")
@@ -114,6 +122,8 @@ wts = [cs[g].share * bw[g][k] for (g, k, p) in jobs]
 A = sum(wts[n] .* res[n].A for n in eachindex(jobs))
 B = sum(wts[n] .* res[n].B for n in eachindex(jobs))
 K = sum(wts[n] .* res[n].K for n in eachindex(jobs))
+E = sum(wts[n] .* res[n].E for n in eachindex(jobs))
+maximum(abs.(sum(E, dims = 1) .- sum(B, dims = 1))) <= 1e-12 || error("the two sorts do not hold the same stayers")
 
 # ------------------------------------------------------------------ 1. CHECK
 SA = vec(sum(A, dims = 1)); SB = vec(sum(B, dims = 1))
@@ -146,22 +156,30 @@ F = falls(SB); share = SB[1] / SA[1]
 line("all stayers", F); @printf("  share of entrants still in insured unemployment in quarter 2: %.4f\n", share)
 reswrite("overall", F); @printf("res,%s,%s,overall,survival,%.6f\n", code, cfg, share)
 
-println("\n3. By quartile of pre-loss liquid wealth among the stayers (mean wealth over quarterly pre-loss income)")
-let cum = 0.0, na = length(grid), Q = zeros(4, 7), W = zeros(4)
-    for i in 1:na
-        m = B[i, 1]; m > 0 || continue
-        lo, hi = cum, cum + m; cum = hi
-        for q in 1:4
-            f = max(0.0, min(hi, q * SB[1] / 4) - max(lo, (q - 1) * SB[1] / 4)) / m
-            f > 0 || continue
-            Q[q, :] .+= f .* B[i, :]; W[q] += f * m * grid[i]
+@printf("  spending over disposable income in the last quarter in work: %.4f\n", SB[2] / SB[3])
+@printf("res,%s,%s,overall,spending_over_income_before,%.6f\n", code, cfg, SB[2] / SB[3])
+
+println("\n3. By quartile of liquid wealth among the stayers (mean wealth over quarterly pre-loss income)")
+for (B, tag, words) in ((B, "", "at the start of the last quarter in work"), (E, "end_", "at the end of the last quarter in work"))
+    println("  wealth ", words)
+    let cum = 0.0, na = length(grid), Q = zeros(4, 7), W = zeros(4)
+        for i in 1:na
+            m = B[i, 1]; m > 0 || continue
+            lo, hi = cum, cum + m; cum = hi
+            for q in 1:4
+                f = max(0.0, min(hi, q * SB[1] / 4) - max(lo, (q - 1) * SB[1] / 4)) / m
+                f > 0 || continue
+                Q[q, :] .+= f .* B[i, :]; W[q] += f * m * grid[i]
+            end
         end
-    end
-    for q in 1:4
-        abs(Q[q, 1] - SB[1] / 4) <= 1e-9 * SB[1] || error("quartile $q does not hold a quarter of the stayers")
-        Fq = falls(Q[q, :]); wy = W[q] / Q[q, 3]
-        line("quartile $q (w/y $(round(wy, digits = 3)))", Fq)
-        reswrite("quartile$q", Fq); @printf("res,%s,%s,quartile%d,wealth_over_quarterly_income,%.6f\n", code, cfg, q, wy)
+        for q in 1:4
+            abs(Q[q, 1] - SB[1] / 4) <= 1e-9 * SB[1] || error("quartile $q does not hold a quarter of the stayers")
+            Fq = falls(Q[q, :]); wy = W[q] / Q[q, 3]
+            line("quartile $q (w/y $(round(wy, digits = 3)))", Fq)
+            reswrite("$(tag)quartile$q", Fq); @printf("res,%s,%s,%squartile%d,wealth_over_quarterly_income,%.6f\n", code, cfg, tag, q, wy)
+            @printf("    spending over income before %.4f\n", Q[q, 2] / Q[q, 3])
+            @printf("res,%s,%s,%squartile%d,spending_over_income_before,%.6f\n", code, cfg, tag, q, Q[q, 2] / Q[q, 3])
+        end
     end
 end
 
