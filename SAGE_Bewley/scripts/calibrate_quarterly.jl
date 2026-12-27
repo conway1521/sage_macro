@@ -7,13 +7,20 @@
 # twelve months, the fall as Kolsrud et al. measure it. Broyden steps from finite differences; every solve printed;
 # the file's lines are printed at the end, to be committed by hand (CI never commits).
 #
-#   SAGE_DREAD_CHOICE=1 julia --project=scripts/run_env scripts/calibrate_quarterly.jl CODE CONFIG BETA0 GAP0 [MAXSOLVES] [entitle|no] [GAPMAX]
+#   SAGE_DREAD_CHOICE=1 julia --project=scripts/run_env scripts/calibrate_quarterly.jl CODE CONFIG BETA0 GAP0 [MAXSOLVES] [entitle|no] [GAPMAX] [broad]
+#
+# `broad`: the hand-to-mouth share and its gap by education are targeted on the HFCS's broad definition of liquid wealth
+# (htm_model_broad_total) and the liquid-wealth test on liquid_broad_to_disposable_income_ratio_of_medians; the printed
+# file is then calibration_v5q_CODE_CONFIG_broad.txt. Absent: the narrow definition, as before.
 include(joinpath(@__DIR__, "modular_workers.jl"))
 using Printf
 code = uppercase(ARGS[1]); cfg = uppercase(ARGS[2]); x = [parse(Float64, ARGS[3]), parse(Float64, ARGS[4])]
 maxs = length(ARGS) >= 5 ? parse(Int, ARGS[5]) : 9
 ent = length(ARGS) >= 6 && ARGS[6] == "entitle"        # the spell without entitlement on (the check of section 125), one worker
 GAPMAX = length(ARGS) >= 7 ? parse(Float64, ARGS[7]) : 0.15   # upper bound on the gap (Italy G+A sat at 0.15: the check of section 137)
+BROAD = length(ARGS) >= 8 && (ARGS[8] == "broad" || error("the eighth argument, where given, is broad"))   # the HFCS's broad liquid wealth
+HTM = BROAD ? "htm_model_broad_total" : "htm_model_narrow_total"
+LIQ = BROAD ? "liquid_broad_to_disposable_income_ratio_of_medians" : "liquid_kvw_to_disposable_income_ratio_of_medians"
 say(x...) = (println(x...); flush(stdout))
 function hfcs(moment, group, sub)
     for ln in eachline(joinpath(@__DIR__, "..", "..", "data", "hfcs_targets.csv"))
@@ -22,17 +29,17 @@ function hfcs(moment, group, sub)
     end
     error("no HFCS $moment for $code, $group, $sub")
 end
-T_HTM = hfcs("htm_model_narrow_total", "not_retired", "not retired")
-T_GAP = hfcs("htm_model_narrow_total", "education_nr", "below tertiary") - hfcs("htm_model_narrow_total", "education_nr", "tertiary")
-T_LIQ = hfcs("liquid_kvw_to_disposable_income_ratio_of_medians", "not_retired", "not retired")
+T_HTM = hfcs(HTM, "not_retired", "not retired")
+T_GAP = hfcs(HTM, "education_nr", "below tertiary") - hfcs(HTM, "education_nr", "tertiary")
+T_LIQ = hfcs(LIQ, "not_retired", "not retired")
 T_MPC = hfcs("mpc_mean", "not_retired", "not retired")
 TOL_HTM, TOL_GAP = 0.01, 0.03
 A = occursin('A', cfg)
 ca = country_config(code; config = "G", v3 = :v5m, S = false, A = false)
 cb = duration_config(ca; entitle = ent)
 wt = A ? country_config(code; config = "GA", v3 = :v5m, S = false, A = true).dread : 0.0
-say(@sprintf("%s %s quarterly: targets hand-to-mouth %.4f, gap by education %.4f | tests: median liquid/yr %.4f, MPC %.4f | annual start: patience %.4f, gap %.4f",
-             code, cfg, T_HTM, T_GAP, T_LIQ, T_MPC, ca.beta_bar, -ca.beta_cell[1]))
+say(@sprintf("%s %s quarterly%s: targets hand-to-mouth %.4f, gap by education %.4f | tests: median liquid/yr %.4f, MPC %.4f | annual start: patience %.4f, gap %.4f",
+             code, cfg, BROAD ? " (broad liquid wealth)" : "", T_HTM, T_GAP, T_LIQ, T_MPC, ca.beta_bar, -ca.beta_cell[1]))
 function econ(β, gap)
     c = SAGEConfig(cb; beta_bar = β^(1 / 4), beta_cell = ((β - gap)^(1 / 4) - β^(1 / 4), 0.0))
     A && (c = SAGEConfig(c; A = true, dread = wt, dread_mode = :behaviour, search = false, out_ls = 0.0))
@@ -74,6 +81,6 @@ best = fit(x)
 cal = ok(best.f)
 say(@sprintf("%s %s: %s | patience %.4f, gap %.4f | htm %.4f (%.4f), gap %.4f (%.4f)", code, cfg, cal ? "CALIBRATED" : "NOT CALIBRATED (best point)",
              best.x[1], best.x[2], best.f[1] + T_HTM, T_HTM, best.f[2] + T_GAP, T_GAP))
-say("# calibration_v5q_$(code)_$(cfg).txt, written by calibrate_quarterly.jl ($(cal ? "calibrated" : "best point, not calibrated"))")
+say("# calibration_v5q_$(code)_$(cfg)$(BROAD ? "_broad" : "").txt, written by calibrate_quarterly.jl ($(cal ? "calibrated" : "best point, not calibrated"))")
 say(@sprintf("beta_annual = %.6f", best.x[1])); say(@sprintf("beta_gap_annual = %.6f", best.x[2]))
 println("DONE")
