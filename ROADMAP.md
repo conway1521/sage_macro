@@ -1,6 +1,30 @@
-# Version 3: firms that respond
+# Version 3: two assets
 
-Version 2.1 is the current model and does not wait for this page. Version 3 is a proposal and nothing here is built. It would let hiring, and with it the chance of finding work, respond to policy, where version 2.1 holds both fixed.
+Version 2.1 is the current model and does not wait for this page. I decided on 30 December 2026 that version 3 will have two assets, cash and wealth that is costly to reach. Its design is not written yet. A test for France comes first, to say how much of the spending miss a restated wealth side can close and what else the design needs. Firms that respond, the earlier plan, move to a later version and are kept below.
+
+## Why two assets
+
+The median French household not yet retired has net wealth of about three years of income (HFCS 2021). In version 2.1 the median is under two months, because the model holds only cash. To keep households that poor, patience has to be very low, and one level per education group has to describe both people who never save and people with years of wealth. The spending, windfall and savings misses may all come from this.
+
+## What earlier attempts say
+
+| Version | Fall after a job loss | Spent from a windfall in 12 months |
+|---|---|---|
+| Annual, one asset, three countries | 0.15 to 0.25 | 0.31 to 0.41 |
+| Annual, two assets, fitted to net wealth | 0.07 to 0.11 | 0.11 to 0.17 |
+| Quarterly, two assets, Germany, fit not settled | 0.18 to 0.20 | 0.42 to 0.47 |
+
+The measures differ between the annual and quarterly rows. With realistic wealth the fall is small but too little of a windfall is spent. Without it a second asset changes little. The design therefore has to hold net wealth, cash and the spread of both at once.
+
+## The test
+
+France, G, one asset fitted to all net wealth as if every euro could be spent at once (`SAGE_Bewley/scripts/v3_net_wealth.jl`, which holds the reading rules, set before any run). Locking wealth away should only weaken it as a buffer, so the fall found there is read as the smallest a two-asset model at the same wealth would give. Job losers in the French study hold about 3.3 months of income in cash and almost no other financial wealth, so the cut is also reported for losers with 2 to 4.5 months.
+
+**Result:** pending.
+
+# Later: firms that respond
+
+Set aside on 30 December 2026 in favour of two assets. Nothing here is built. It would let hiring, and with it the chance of finding work, respond to policy, where version 2.1 holds both fixed.
 
 ## The question
 
@@ -32,7 +56,7 @@ The sign turns in France and Italy. With dread at its smaller size the total is 
 
 **It respects what is settled.** The interest rate stays fixed. Nothing is recalibrated, because the firm side is set so that today's policy returns version 2.1 exactly. It was also the step after version 2 in my October roadmap.
 
-## Is hiring enough? (open, 29 December 2026)
+## Is hiring enough? (29 December 2026, answered: no)
 
 No, in my view. It changes what policy does and leaves the household side as it is, and the household side is where version 2.1 misses the evidence.
 
@@ -49,8 +73,6 @@ No, in my view. It changes what policy does and leaves the household side as it 
 **What has been ruled out.** A spread of patience was tested on an earlier annual version in October. With the share of households with little cash held fixed, it lowered the French fall from 15.2 to 13.8 per cent at most (run 37675865482). Housing, better exits and beliefs did not close the gap either.
 
 **The candidate left.** Ganong and Noel (2019) follow spending month by month through a jobless spell. A model of patient households alone fits it poorly, and a mix does far better, with about a quarter of households putting too much weight on the present. The authors of the French study name the same behaviour as one possible reason why spending falls slowly at first. It has not been tried in this model. The share is a United States estimate, and it could raise spending from windfalls, which is already too high.
-
-**Proposed order.** First a pilot for France with G alone, then hiring on top. Benefits are worth what they save households in lost spending, so a model that overstates the fall overstates that value, and the sign of the results above depends on it. If the pilot fails its line, the miss stays a stated limit and hiring goes ahead alone.
 
 ## What it will not do
 
