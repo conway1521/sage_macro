@@ -28,9 +28,29 @@ Landais, Michaillat and Saez (2018) show why both can happen. If jobs are scarce
 
 The sign turns in France and Italy. With dread at its smaller size the total is negative in every row, so firms then change how large the loss is and not its direction.
 
-**It is a real gap in the literature.** The closest model is Ábrahám, Brogueira de Sousa, Marimon and Mayr (2023), with incomplete markets, search effort and inactivity in 16 euro area countries. Job offers there arrive at fixed rates, and welfare is consumption and effort. I know of no model that joins hiring that responds to policy with dread, belonging and the cost of being out of work beyond income. A proper search comes before I claim that in print.
+**The gap is narrower than I first wrote.** Hochmuth, Merkl and Stüber (2026, working paper) already join Germany's 2005 benefit cut, firms that post vacancies and households with incomplete insurance, in a model of two countries. They leave out differences in wealth among the employed and count consumption only. Ábrahám, Brogueira de Sousa, Marimon and Mayr (2023) have the wealth and 16 euro area countries, with job offers at fixed rates. Landais, Michaillat and Saez (2018) allow a cost of being out of work beyond income. In my searches I found no model that adds dread and belonging to hiring that responds, so the wellbeing side is the contribution and hiring alone is not.
 
 **It respects what is settled.** The interest rate stays fixed. Nothing is recalibrated, because the firm side is set so that today's policy returns version 2.1 exactly. It was also the step after version 2 in my October roadmap.
+
+## Is hiring enough? (open, 29 December 2026)
+
+No, in my view. It changes what policy does and leaves the household side as it is, and the household side is where version 2.1 misses the evidence.
+
+| Miss, France with G alone, saving accounts counted | Version 2.1 | Evidence | Does hiring help? |
+|---|---|---|---|
+| Fall in spending, six months after a job loss | 16.7 per cent | 11.3 | no |
+| Cut per euro of income lost, quarter with the least cash | 0.58 | 0.56 | already close |
+| Cut per euro of income lost, quarter with the most cash | 0.78 | 0.19 | no |
+| Spent from a windfall in 12 months | 0.47 | 0.33 | no |
+| Median savings, share of a year's median income | 0.146 (after the inactivity and exit corrections) | 0.286 | no |
+
+**The excess sits with households that have savings.** The model's households with the least cash behave as in the French accounts. Those with the most cut about four times too much, and the diagnosis puts nine tenths of their cut down to news about the future and not to a lack of cash (run 52462369641). In the accounts they draw on savings instead. Denmark shows the same pattern, with spending covering about 10 per cent of the income lost among households with high liquid assets (Andersen and co-authors 2023). The groups are not sorted in exactly the same way in the model and the studies.
+
+**What has been ruled out.** A spread of patience was tested on an earlier annual version in October. With the share of households with little cash held fixed, it lowered the French fall from 15.2 to 13.8 per cent at most (run 37675865482). Housing, better exits and beliefs did not close the gap either.
+
+**The candidate left.** Ganong and Noel (2019) follow spending month by month through a jobless spell. A model of patient households alone fits it poorly, and a mix does far better, with about a quarter of households putting too much weight on the present. The authors of the French study name the same behaviour as one possible reason why spending falls slowly at first. It has not been tried in this model. The share is a United States estimate, and it could raise spending from windfalls, which is already too high.
+
+**Proposed order.** First a pilot for France with G alone, then hiring on top. Benefits are worth what they save households in lost spending, so a model that overstates the fall overstates that value, and the sign of the results above depends on it. If the pilot fails its line, the miss stays a stated limit and hiring goes ahead alone.
 
 ## What it will not do
 
@@ -103,12 +123,15 @@ If stage 0 fails, version 3 stops with nothing built. If the French experiment h
 I have read the relevant parts of the papers marked with a star. For the others I have seen only the abstract or a summary so far, and each is to be read at source in stage 0.
 
 * Ábrahám, Á., Brogueira de Sousa, J., Marimon, R. and Mayr, L. (2023). On the design of a European Unemployment Insurance System. *European Economic Review*, 156, 104469. (star)
+* Andersen, A. L., Jensen, A. S., Johannesen, N., Kreiner, C. T., Leth-Petersen, S. and Sheridan, A. (2023). How do households respond to job loss? Lessons from multiple high-frequency datasets. *American Economic Journal: Applied Economics*, 15(4), 1-29. (star)
 * Auclert, A., Bardóczy, B., Rognlie, M. and Straub, L. (2021). Using the sequence-space Jacobian to solve and estimate heterogeneous-agent models. *Econometrica*, 89(5), 2375-2408.
 * Bertheau, A. and co-authors (2023). The unequal consequences of job loss across countries. *American Economic Review: Insights*, 5(3), 393-408.
 * Blundell, R., Pistaferri, L. and Saporta-Eksten, I. (2016). Consumption inequality and family labor supply. *American Economic Review*, 106(2), 387-435.
 * Crépon, B., Duflo, E., Gurgand, M., Rathelot, R. and Zamora, P. (2013). Do labor market policies have displacement effects? Evidence from a clustered randomized experiment. *Quarterly Journal of Economics*, 128(2), 531-580.
 * Fagereng, A., Guiso, L., Malacrino, D. and Pistaferri, L. (2020). Heterogeneity and persistence in returns to wealth. *Econometrica*, 88(1), 115-170.
+* Ganong, P. and Noel, P. (2019). Consumer spending during unemployment: positive and normative implications. *American Economic Review*, 109(7), 2383-2424. (star)
 * Hochmuth, B., Kohlbrecher, B., Merkl, C. and Gartner, H. (2021). Hartz IV and the decline of German unemployment: a macroeconomic evaluation. *Journal of Economic Dynamics and Control*. (star, in the 2019 working version, IZA DP 12260. A later version puts firms' share at about 41 per cent, which I have still to read.)
+* Hochmuth, B., Merkl, C. and Stüber, H. (2026). Incomplete insurance and open-economy spillovers of labor market reforms. Working paper, August 2026. (star, abstract and introduction)
 * Jäger, S., Schoefer, B., Young, S. and Zweimüller, J. (2020). Wages and the value of nonemployment. *Quarterly Journal of Economics*, 135(4), 1905-1963.
 * Krusell, P., Mukoyama, T. and Şahin, A. (2010). Labour-market matching with precautionary savings and aggregate fluctuations. *Review of Economic Studies*, 77(4), 1477-1507.
 * Lalive, R., Landais, C. and Zweimüller, J. (2015). Market externalities of large unemployment insurance extension programs. *American Economic Review*, 105(12), 3564-3596. (star, in the 2013 working version, IZA DP 7650, where the figure is 0.265. The published figure is to check.)
