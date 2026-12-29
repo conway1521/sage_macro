@@ -4,10 +4,12 @@ A quarterly heterogeneous-agent model of household wellbeing in France, Germany 
 
 Households save in one liquid asset, lose and find work, and draw benefits as each country's rules pay them, quarter by quarter. Beside material living standards (G, gain), three dimensions of wellbeing can be switched on: social participation (S), agency (A: dread of losing one's job and job search) and environment (E: places by degree of urbanisation, and air quality). Switching a dimension off returns the model without it exactly, which is tested for every pair. Every parameter is a published estimate, fitted to a named moment, or a stated normalisation.
 
-The model began as my master's thesis (Conway 2020) and was rebuilt in 2026 on the Eurosystem Household Finance and Consumption Survey. The latest tagged release is v2.0, and the main branch holds later changes that are not yet tagged.
+The model began as my master's thesis (Conway 2020) and was rebuilt in 2026 on the Eurosystem Household Finance and Consumption Survey. The latest tagged release is v2.1.
 
 - **Model note:** [`paper/sage_v2_note.pdf`](paper/sage_v2_note.pdf), with every parameter, target, test and limit. A shorter summary is [`paper/sage_v2_summary.pdf`](paper/sage_v2_summary.pdf).
 - **Results:** [`results/`](results/), every table of the note as a CSV file.
+- **Notebook:** [`notebook/sage.py`](notebook/sage.py), a shorter, interactive account of the model in marimo.
+- **Future work:** [`ROADMAP.md`](ROADMAP.md), what a version 3 would add and what has been tried.
 
 ## What the model shows
 
@@ -47,6 +49,7 @@ Each script's header gives its arguments. Calibrations are written as files in `
 - `SAGE_Bewley/` the solver (`src/`, `scripts/`) and figures.
 - `paper/` the model notes and summaries for versions 1 and 2.
 - `results/` the note's tables as CSV files.
+- `notebook/` the interactive notebook and the results it reads.
 - `data/` the official statistics the model is calibrated to, and the aggregate HFCS targets.
 - `hfcs_protocol/` the code that computes the HFCS targets. The survey's microdata never enter the repository.
 - `docs/history/` working notes from the model's development, kept for the record.
