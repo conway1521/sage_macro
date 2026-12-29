@@ -1,6 +1,30 @@
 # Version 3: what people believe about their jobs
 
-Version 2.1 is the current model and does not wait for this page. Version 3 is a proposal, and none of it is built. It would let households act on what they believe about losing and finding work, where version 2.1 assumes that they know the true odds.
+**Stopped at stage 0 on 29 December 2026.** The evidence check failed its line, so no model was run and version 2.1 stands. Job seekers in France are too optimistic about the next few months and not about the long run, which is where the model's excess fear lies. The result comes first, and the plan follows as it stood before the check.
+
+Version 2.1 is the current model and does not wait for this page. Version 3 would have let households act on what they believe about losing and finding work, where version 2.1 assumes that they know the true odds.
+
+## Stage 0: the result
+
+**The survey.** I chose the panel of registered job seekers (Crépon and co-authors 2026) before the test. It follows the same people from what they expect to what happens, while the ECB publishes no realised rates of finding work.
+
+**The test.** One factor on the odds of finding work had to match the gaps at 3, 6 and 12 months within two standard errors.
+
+| Within | Expected | Realised | Gap (standard error) | Gap with the best single factor, 1.96 | Miss, in standard errors |
+|---|---|---|---|---|---|
+| 3 months | 50.7 | 32.6 | 18.1 (0.7) | 13.3 | -7.2 |
+| 6 months | 60.9 | 45.9 | 15.1 (0.9) | 17.4 | 2.8 |
+| 12 months | 69.3 | 59.5 | 9.8 (1.2) | 18.4 | 7.1 |
+
+The figures are means of eight waves in per cent, read off the authors' chart, and they agree with their published averages within 0.3 points. Two other versions of the test fail as well, with largest misses of 7.5 and 5.2 standard errors (`data/beliefs/stage0_fit.py`).
+
+**Why it fails.** The measured gap shrinks with the horizon, while a single factor makes it grow over the first year. The same factor would have job seekers believe that 88 per cent of them are back in work within two years. They say 74, and the model's true rate is 73, so there is no sign of optimism about long joblessness. The paper does not chart what had happened by two years, so this last comparison is with the model. A belief that fitted the first months only would leave the fear that drives the excess fall almost untouched. That last step is my reading and was not run in the model.
+
+**Losing a job.** The gap exists for France after all. In the ECB survey, French workers expect to lose their job with a chance of about 8.5 per cent in three months, and about 3 per cent are out of work a quarter later (Dias da Silva, Rusinova and Weißler 2023, read by eye off their Figure 4). The second figure includes people who chose to stop working. Such pessimism bears on dread in A and gives workers a reason to save more, but it says nothing about how fast the jobless expect to return.
+
+I did not ask the authors for the gaps by education, since the test had already failed.
+
+**What would reopen it.** Beliefs that differ between people might fit, since the survey finds pessimists beside strong optimists. That would be a new design with its own rule, and the answers at two years give little reason to expect a different result.
 
 ## The question
 
@@ -20,7 +44,7 @@ Balleer, Duernecker, Forstner and Goensch (2026) have put biased beliefs about w
 |---|---|---|---|
 | **Finding work**, registered job seekers or household panel | Too optimistic by 24 points at one month and 10 at a year (Crépon and co-authors 2026) | Too optimistic by 5.7 points over two years, 57.0 against 51.3 (Balleer and co-authors 2026b) | none found |
 | Finding work within three months, ECB survey, mean | 30 per cent | 24 | 21 |
-| **Losing the job**, household panel | none found | Too pessimistic by 6.2 points over two years, 20.0 against 13.8 (the same) | none found |
+| **Losing the job**, household panel | see stage 0 | Too pessimistic by 6.2 points over two years, 20.0 against 13.8 (the same) | none found |
 | Losing the job within three months, ECB survey, mean and median | 8.5 and 0.9 per cent | 7.8 and 1.1 | 9.6 and 0.9 |
 
 The ECB figures are my averages of its Consumer Expectations Survey from 2020 to 2026 (`data/beliefs/job_beliefs.py`). In version 2.1, 24 per cent of the French unemployed are back in work within three months, and about 1.5 per cent of workers lose their job in a quarter.
@@ -85,6 +109,8 @@ If stage 0 or 1 fails, version 3 stops there, at the cost of some reading and tw
 These figures use data from the Eurosystem Household Finance and Consumption Survey and the ECB Consumer Expectations Survey.
 
 ## References
+
+Dias da Silva, A., Rusinova, D. and Weißler, M. (2023). Consumption effects of job loss expectations: new evidence for the euro area. *ECB Working Paper* 2817.
 
 Balleer, A., Duernecker, G., Forstner, S. and Goensch, J. (2026). The effects of biased labor market expectations on consumption, wealth inequality, and welfare. *American Economic Journal: Macroeconomics*, 18(1), 297-335. I have read the 2022 working version and only the abstract of the published one.
 
