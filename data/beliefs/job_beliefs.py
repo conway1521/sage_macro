@@ -1,4 +1,4 @@
-"""What people expect about finding and losing a job, next to what the model assumes. Evidence for ROADMAP.md, no model input.
+"""What people expect about finding and losing a job, next to what the model assumes. Evidence for paper/sage_v2_beliefs_check.md, no model input.
 
   survey  ECB Consumer Expectations Survey, quarterly country means and medians (weighted), 2020-Q2 on:
           Q2300 chance of finding a job in the next three months (the unemployed)

@@ -1,4 +1,4 @@
-"""Stage 0 of ROADMAP.md: does one factor on the odds of leaving unemployment for work reproduce the French gaps between
+"""For paper/sage_v2_beliefs_check.md: does one factor on the odds of leaving unemployment for work reproduce the French gaps between
 expected and realised job finding at 3, 6 and 12 months? The gate asks for all three within two standard errors.
 
   data   france_job_finding.csv, eight waves. Error of the mean gap: the larger of the sampling error and the spread between waves
