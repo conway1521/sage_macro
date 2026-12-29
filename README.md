@@ -11,7 +11,7 @@ The model began as my master's thesis (Conway 2020) and was rebuilt in 2026 on t
 - **Notebook:** [`notebook/sage.py`](notebook/sage.py), a shorter, interactive account of the model in marimo.
 - **Why spending falls too much after a job loss in version 2.1:** [`paper/sage_v2_job_loss_check.md`](paper/sage_v2_job_loss_check.md), a robustness check for France.
 - **Whether over-optimism about work explains it:** [`paper/sage_v2_beliefs_check.md`](paper/sage_v2_beliefs_check.md), a second check for France.
-- **Version 3:** [`ROADMAP.md`](ROADMAP.md), a proposal to let hiring respond to policy, with its stop rules, and what was set aside.
+- **Version 3:** [`ROADMAP.md`](ROADMAP.md), two assets, with the test that comes first and what was set aside.
 
 ## What the model shows
 
