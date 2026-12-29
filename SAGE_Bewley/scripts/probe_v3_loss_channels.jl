@@ -126,7 +126,9 @@ end
             end
         end
     end
-    (T = T, K = agency_summary(p, sol).kolmass[1:5], dev = dev, a = collect(a))
+    # the chance of still being unemployed a quarter later: one number a problem, since search is off
+    stay = [sum(Π[U1[k, 1], U2[:, :]]) for k in 1:nz]; maximum(stay) - minimum(stay) < 1e-12 || error("survival differs by productivity")
+    (T = T, K = agency_summary(p, sol).kolmass[1:5], dev = dev, a = collect(a), stay = stay[1])
 end
 
 c = SMOKE ? SAGEConfig(quarterly_calibrated("FR", "G"; nz = 3); na = 60, ne = 12, n_eps = 3) : quarterly_calibrated("FR", "G")
@@ -144,9 +146,11 @@ res = pmap(jobs) do (g, k, p0)
 end
 all(r -> r.a == res[1].a, res) || error("the asset grids differ between household problems")
 wts = [cs[g].share * bw[g][k] for (g, k, p) in jobs]
-T = sum(wts[n] .* res[n].T for n in eachindex(jobs)); K = sum(wts[n] .* res[n].K for n in eachindex(jobs))
+T0 = vec(sum(sum(wts[n] .* res[n].T for n in eachindex(jobs)), dims = 1))        # every loser, for the check on quarter 1
+# everything reported is of those still unemployed in quarter 2, as in the study: weighted by each group's chance of it
+T = sum(wts[n] .* res[n].stay .* res[n].T for n in eachindex(jobs)); K = sum(wts[n] .* res[n].K for n in eachindex(jobs))
 S = vec(sum(T, dims = 1))
-mine = (1 - S[5] / S[3], 1 - (S[10] / S[1]) / (S[3] / S[1])); std = (1 - K[3] / K[2], 1 - (K[5] / K[4]) / (K[2] / K[1]))
+mine = (1 - T0[5] / T0[3], 1 - (S[10] / S[1]) / (T0[3] / T0[1])); std = (1 - K[3] / K[2], 1 - (K[5] / K[4]) / (K[2] / K[1]))
 d1 = maximum(abs.(mine .- std))
 @printf("CHECK falls in quarters 1 and 2: here %.8f %.8f | standard summary %.8f %.8f | largest difference %.2e\n", mine..., std..., d1)
 @printf("CHECK the employed's spending as one function of resources: largest gap %.2e of mean spending\n", maximum(r.dev for r in res))
@@ -166,7 +170,7 @@ function report(lab, S)
 end
 println("\nLosers against their twins in work"); report("all", S)
 for g in 1:2
-    report(g == 1 ? "below tertiary" : "tertiary", vec(sum(sum(wts[n] .* res[n].T for n in eachindex(jobs) if jobs[n][1] == g), dims = 1)))
+    report(g == 1 ? "below tertiary" : "tertiary", vec(sum(sum(wts[n] .* res[n].stay .* res[n].T for n in eachindex(jobs) if jobs[n][1] == g), dims = 1)))
 end
 println("\nBy quartile of cash carried out of the job")
 let cum = 0.0, Q = zeros(4, 14)
