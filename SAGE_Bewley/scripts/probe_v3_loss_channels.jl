@@ -135,6 +135,9 @@ c = SMOKE ? SAGEConfig(quarterly_calibrated("FR", "G"; nz = 3); na = 60, ne = 12
 if haskey(ENV, "SAGE_V3_EXITS")          # version 3: exits by education
     include(joinpath(@__DIR__, "v3_exits.jl")); c = v3_exits(c, ENV["SAGE_V3_EXITS"])
 end
+if haskey(ENV, "SAGE_V3_WEALTH")         # version 3: the asset as all net wealth (v3_net_wealth.jl)
+    include(joinpath(@__DIR__, "v3_wealth_config.jl")); c = v3_wealth_config(c); SMOKE && (c = SAGEConfig(c; na = 80))
+end
 c = floor_effort(c); cs = cells_of(c); _, bw = betas_by_cell(c)
 cT = SAGEConfig(c; lumptax = c.lumptax + ui_tax_of(c))
 jobs = [(g, k, p) for g in 1:2 for (k, p) in enumerate(params_of(cT, cs[g]))]
@@ -183,6 +186,16 @@ let cum = 0.0, Q = zeros(4, 14)
         cum += m
     end
     for q in 1:4; report("quartile $q", Q[q, :]); end
+end
+if haskey(ENV, "SAGE_V3_BAND")           # losers by cash in months of the income of all losers before the loss
+    lo, hi = parse.(Float64, split(ENV["SAGE_V3_BAND"], ",")); ym = S[4] / S[1] / 3; grid = res[1].a
+    println("\nBy cash carried, in months of the mean income of losers before the loss; share of losers in brackets")
+    for (lab, l, h) in (("below", -Inf, lo), ("band", lo, hi), ("above", hi, Inf))
+        R_ = vec(sum(T[[l <= x / ym < h for x in grid], :], dims = 1))
+        R_[1] > 0 || continue
+        @printf("%s %.1f to %.1f months (%.3f)\n", lab, l, h, R_[1] / S[1]); report("cash $lab", R_)
+    end
+    @printf("losers' cash: mean %.2f months; share at the top of the grid %.2e\n", S[2] / S[1] / ym, sum(T[end-1:end, 1]) / S[1])
 end
 println("\nstudy, France: income 0.3123, spending 0.1127, per euro lost 0.335 (mean of monthly ratios 0.36), by liquidity quartile 0.56 to 0.19")
 println("DONE")
