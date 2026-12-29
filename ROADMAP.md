@@ -1,12 +1,24 @@
-# Future work: a possible version 3
+# Version 3: scoped and closed
 
-Version 2.1 closes the current model. This page sets out what a version 3 would add, in what order, and when to stop. None of it is built, and anyone who wants to take it up is welcome to.
+Version 2.1 is the current model. A version 3 with housing over the life cycle was scoped in December 2026 and stopped before any model code, because the households it was meant to explain are too few in France. This page records the question, the result and the earlier attempts. The full design, with its sources and stop rule, is in the [scoping note](paper/sage_v3_scope.md).
 
 ## The question
 
-Version 2 has one liquid asset, so every hand-to-mouth household in it is poor. In the HFCS 2021 the hand-to-mouth who own housing or other illiquid wealth are between about a half (Italy) and four fifths (France) of the hand-to-mouth among households not retired, and they are concentrated below tertiary education. Version 3 would ask whether adding housing over the life cycle places these households where the data do, and whether it improves the two economic misses the [model note](paper/sage_v2_note.pdf) reports, the fall in spending on job loss and the spending out of a windfall in France.
+Version 2 has one liquid asset, so every hand-to-mouth household in it is poor. On the usual narrow definition of cash, most of the hand-to-mouth in France also hold some illiquid wealth. Version 3 asked whether housing over the life cycle, after Kaplan, Mitman and Violante (2020), would place homeowners with little cash where the HFCS has them, and bring the fall in spending on job loss closer to the French evidence.
 
-The first miss is the better candidate. Version 1's annual two-asset reference narrowed the fall on job loss, although it was measured against Swedish evidence. The second is less certain, because owners with little cash also spend much of a windfall, and about two thirds of the French gap goes once saving accounts are counted as cash.
+## Why it stopped
+
+The narrow definition leaves saving accounts out of cash, so a tenant with a Livret A counts as holding illiquid wealth. I counted saving accounts as cash and looked at homeowners directly.
+
+| Households not retired, HFCS 2021 (standard error) | France | Germany | Italy |
+|---|---|---|---|
+| Little cash | 0.139 (0.008) | 0.168 (0.012) | 0.172 (0.038) |
+| of these, homeowners | 0.029 (0.003) | 0.025 (0.004) | 0.078 (0.010) |
+| of these, tenants | 0.110 (0.007) | 0.143 (0.011) | 0.094 (0.040) |
+
+The stop rule, set before the table was computed, was a French share of homeowners with little cash under 0.03. The estimate is 0.0285, half a standard error below, so the line alone would make this a close call. Two further results support stopping. About four in five French households with little cash are tenants, whom housing wealth cannot explain. The gap by education is 0.127 among tenants and 0.010 (0.006) among homeowners, so the pilot's main test would have said little.
+
+This also qualifies the first limit in the [model note](paper/sage_v2_note.pdf). The households there described as holding illiquid wealth with little cash are, in France, mostly tenants with saving accounts and not homeowners.
 
 ## What has been tried
 
@@ -18,23 +30,13 @@ Three quarterly two-asset designs were built for Germany once version 2 was sett
 | The same with mortgages and no risk to house prices | In the household type tested, every owner borrowed to the limit |
 | A generic illiquid asset with a fixed cost of moving funds, as in Kaplan and Violante (2014) | The overall shares were matched, but owners with little cash were about as common with tertiary education as without it, and spending out of a windfall over twelve months fell to 0.18 against 0.46 in the survey |
 
-None of them had a life cycle. The next design would follow Kaplan, Mitman and Violante (2020), where households age, choose between renting and owning, and hold mortgages.
+None of them had a life cycle.
 
-## Stages
+## What stays open
 
-| Stage | What it adds | Go on only if |
-|---|---|---|
-| 1. Scope | A design note on age, tenure and mortgages, with the source of every parameter and the stop rule | The design can be calibrated from the HFCS and published estimates |
-| 2. Pilot | France, material living standards (G) only, house prices fixed | Owners with little cash appear by age and education as in the HFCS, and the fall in spending on job loss moves from 17 per cent towards the 11 per cent in French bank accounts |
-| 3. Countries and dimensions | Germany and Italy, then S, A and E switched on and refitted | Each dimension switched off returns the base exactly, and each passes a test it was not fitted to |
-| 4. Labour market | Hiring and wages that respond to policy, with the budget closed and the interest rate fixed | Job finding responds to benefits as the evidence says |
-| 5. Shocks and welfare | One-off shocks and the wellbeing account on the new economy | Version 2's main results are confirmed, or the changes are reported |
+The fall in spending on job loss is about one and a half times the French evidence over six months. Counting saving accounts as cash hardly changes it on the 20-week measure (0.162 against 0.165). The scoping note suggests that better buffers alone will not close it. In Italy homeowners are nearly half of the households with little cash, but most have no mortgage, and I know of no Italian evidence on job loss comparable to the French study.
 
-If the pilot fails, version 3 stops there and version 2.1 stands. France comes first because it has the largest share of owners among the hand-to-mouth, the largest miss on windfalls, and the closest evidence on job loss (Bonnet and co-authors 2024).
-
-## Left out
-
-More countries, moves between places, moving house prices, and an interest rate set within the model. The model note gives the reasons for the last.
+These figures use data from the Eurosystem Household Finance and Consumption Survey.
 
 ## References
 

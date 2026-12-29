@@ -9,7 +9,7 @@ The model began as my master's thesis (Conway 2020) and was rebuilt in 2026 on t
 - **Model note:** [`paper/sage_v2_note.pdf`](paper/sage_v2_note.pdf), with every parameter, target, test and limit. A shorter summary is [`paper/sage_v2_summary.pdf`](paper/sage_v2_summary.pdf).
 - **Results:** [`results/`](results/), every table of the note as a CSV file.
 - **Notebook:** [`notebook/sage.py`](notebook/sage.py), a shorter, interactive account of the model in marimo.
-- **Future work:** [`ROADMAP.md`](ROADMAP.md), what a version 3 would add and what has been tried.
+- **Version 3:** [`ROADMAP.md`](ROADMAP.md), what it would have added, what was tried and why it stopped.
 
 ## What the model shows
 
