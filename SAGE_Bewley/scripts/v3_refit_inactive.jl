@@ -7,6 +7,9 @@
 #   v3_refit_inactive.jl point RATE BETA GAP [smoke]      one solve: the targets and tests at this patience and gap
 #   v3_refit_inactive.jl fall  RATE BETA GAP [smoke]      the fall on job loss there (probe_v3_loss_channels.jl)
 #
+# RATE may also be durations or oneyear: exits from unemployment by education as well (v3_exits.jl,
+# data/labour/exits_by_education.py), which carry the ages 25 to 54 rate themselves.
+#
 # RATE is v3, or v21 for version 2.1's own rate: at patience 0.957 and gap 0.100 that must return run 52056140970
 # (hand-to-mouth 0.1460, gap 0.1365, windfall 0.4698, fall as Kolsrud 0.1617).
 get(ENV, "GITHUB_ACTIONS", "") == "true" || error("runs on GitHub only: it overwrites inputs in the checkout")
@@ -14,7 +17,8 @@ length(ARGS) >= 4 || error("usage: point|fall v3|v21 BETA GAP [smoke]")
 const V3_MODE, V3_RATE = ARGS[1], ARGS[2]
 const V3_BETA, V3_GAP = parse(Float64, ARGS[3]), parse(Float64, ARGS[4])
 const V3_SMOKE = length(ARGS) >= 5 && ARGS[5] == "smoke"
-V3_MODE in ("point", "fall") && V3_RATE in ("v3", "v21") || error("usage: point|fall v3|v21 BETA GAP [smoke]")
+const V3_SET = V3_RATE in ("durations", "oneyear")
+V3_MODE in ("point", "fall") && V3_RATE in ("v3", "v21", "durations", "oneyear") || error("usage: point|fall v3|v21 BETA GAP [smoke]")
 let dir = joinpath(@__DIR__, "..", "..", "data", "labour"), f = joinpath(dir, "duration_hazards.csv")
     if V3_RATE == "v3"
         row = only(filter(l -> startswith(l, "FR,Y25-54,mean,"), readlines(joinpath(dir, "inactive_exit_prime_age.csv"))))
@@ -25,6 +29,7 @@ let dir = joinpath(@__DIR__, "..", "..", "data", "labour"), f = joinpath(dir, "d
     end
 end
 if V3_MODE == "fall"
+    V3_SET && (ENV["SAGE_V3_EXITS"] = V3_RATE)
     ENV["SAGE_V3_BETA"] = string(V3_BETA); ENV["SAGE_V3_GAP"] = string(V3_GAP)
     empty!(ARGS); push!(ARGS, "base"); V3_SMOKE && push!(ARGS, "smoke")
     include(joinpath(@__DIR__, "probe_v3_loss_channels.jl"))
@@ -44,9 +49,11 @@ else
         cb = duration_config(ca; entitle = false, nz = V3_SMOKE ? 3 : 7)
         V3_SMOKE && (cb = SAGEConfig(cb; na = 60, ne = 12))
         c = SAGEConfig(cb; beta_bar = V3_BETA^(1 / 4), beta_cell = ((V3_BETA - V3_GAP)^(1 / 4) - V3_BETA^(1 / 4), 0.0))
+        V3_SET && include(joinpath(@__DIR__, "v3_exits.jl"))
+        V3_SET && (c = Base.invokelatest(v3_exits, c, V3_RATE))
         @printf("inactivity to work %.5f | into inactivity %.5f %.5f | job loss %.5f %.5f\n", c.nuE, c.iotaE..., c.delta...)
-        (V3_RATE == "v3") == (abs(c.nuE - 0.03053) > 1e-3) || error("the rate in the model is not the one asked for")
-        t = @elapsed r = solve_economy(c; cache = false)
+        (V3_RATE != "v21") == (abs(c.nuE - 0.03053) > 1e-3) || error("the rate in the model is not the one asked for")
+        t = @elapsed r = Base.invokelatest(solve_economy, c; cache = false)
         h = r.hand_to_mouth_kvw; g = r.hand_to_mouth_cell[1] - r.hand_to_mouth_cell[2]
         @printf("htm %.4f (%.4f), gap %.4f (%.4f) | median/yr %.4f | MPC 12m %.4f | fall Kolsrud %.4f | budget %.1e | %.1f min\n",
                 h, T_HTM, g, T_GAP, r.wealth_p50 / (4 * r.median_income), r.mpc12, r.fall_kolsrud, r.budget_gap, t / 60)

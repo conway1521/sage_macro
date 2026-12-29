@@ -130,6 +130,9 @@ end
 end
 
 c = SMOKE ? SAGEConfig(quarterly_calibrated("FR", "G"; nz = 3); na = 60, ne = 12, n_eps = 3) : quarterly_calibrated("FR", "G")
+if haskey(ENV, "SAGE_V3_EXITS")          # version 3: exits by education
+    include(joinpath(@__DIR__, "v3_exits.jl")); c = v3_exits(c, ENV["SAGE_V3_EXITS"])
+end
 c = floor_effort(c); cs = cells_of(c); _, bw = betas_by_cell(c)
 cT = SAGEConfig(c; lumptax = c.lumptax + ui_tax_of(c))
 jobs = [(g, k, p) for g in 1:2 for (k, p) in enumerate(params_of(cT, cs[g]))]
