@@ -1,47 +1,97 @@
-# Version 3: scoped and closed
+# Version 3: what people believe about their jobs
 
-Version 2.1 is the current model. A version 3 with housing over the life cycle was scoped in December 2026 and stopped before any model code, because the households it was meant to explain are too few in France. This page records the question, the result and the earlier attempts. The full design, with its sources and stop rule, is in the [scoping note](paper/sage_v3_scope.md).
+Version 2.1 is the current model and does not wait for this page. Version 3 is a proposal, and none of it is built. It would let households act on what they believe about losing and finding work, where version 2.1 assumes that they know the true odds.
 
 ## The question
 
-Version 2 has one liquid asset, so every hand-to-mouth household in it is poor. On the usual narrow definition of cash, most of the hand-to-mouth in France also hold some illiquid wealth. Version 3 asked whether housing over the life cycle, after Kaplan, Mitman and Violante (2020), would place homeowners with little cash where the HFCS has them, and bring the fall in spending on job loss closer to the French evidence.
+Do people fear job loss too much and long joblessness too little, and what does that do to their saving, their spending and their wellbeing?
 
-## Why it stopped
+Three things make this the right next step in my view. It is the only candidate that bears on both the largest economic miss and a dimension of wellbeing, since dread of job loss in A is a belief about the future. Survey evidence exists for each of the three countries, although it is uneven. It also needs no new asset and no new household state, so the solver keeps its size and version 2.1 is returned exactly when beliefs equal the true odds.
 
-The narrow definition leaves saving accounts out of cash, so a tenant with a Livret A counts as holding illiquid wealth. I counted saving accounts as cash and looked at homeowners directly.
+## Why now
 
-| Households not retired, HFCS 2021 (standard error) | France | Germany | Italy |
+Spending in France falls by 16.7 per cent over six months out of work in version 2.1, against 11.3 in French bank accounts. A [robustness check](paper/sage_v2_job_loss_check.md) traced the excess to fear of long joblessness. Better labour market data bring the fall to between 14.6 and 16.6 per cent, so data alone do not close the gap. Bonnet and co-authors (2024) themselves name over-optimism about finding work as a possible reason for the pattern they find.
+
+Balleer, Duernecker, Forstner and Goensch (2026) have put biased beliefs about work into a life-cycle model of saving for the United States. Version 3 would bring the idea to Europe, test it on spending after a job loss, and add what it means for wellbeing.
+
+## What the evidence says
+
+| Belief | France | Germany | Italy |
 |---|---|---|---|
-| Little cash | 0.139 (0.008) | 0.168 (0.012) | 0.172 (0.038) |
-| of these, homeowners | 0.029 (0.003) | 0.025 (0.004) | 0.078 (0.010) |
-| of these, tenants | 0.110 (0.007) | 0.143 (0.011) | 0.094 (0.040) |
+| **Finding work**, registered job seekers or household panel | Too optimistic by 24 points at one month and 10 at a year (Crépon and co-authors 2026) | Too optimistic by 5.7 points over two years, 57.0 against 51.3 (Balleer and co-authors 2026b) | none found |
+| Finding work within three months, ECB survey, mean | 30 per cent | 24 | 21 |
+| **Losing the job**, household panel | none found | Too pessimistic by 6.2 points over two years, 20.0 against 13.8 (the same) | none found |
+| Losing the job within three months, ECB survey, mean and median | 8.5 and 0.9 per cent | 7.8 and 1.1 | 9.6 and 0.9 |
 
-The stop rule, set before the table was computed, was a French share of homeowners with little cash under 0.03. The estimate is 0.0285, half a standard error below, so the line alone would make this a close call. Two further results support stopping. About four in five French households with little cash are tenants, whom housing wealth cannot explain. The gap by education is 0.127 among tenants and 0.010 (0.006) among homeowners, so the pilot's main test would have said little.
+The ECB figures are my averages of its Consumer Expectations Survey from 2020 to 2026 (`data/beliefs/job_beliefs.py`). In version 2.1, 24 per cent of the French unemployed are back in work within three months, and about 1.5 per cent of workers lose their job in a quarter.
 
-This also qualifies the first limit in the [model note](paper/sage_v2_note.pdf). The households there described as holding illiquid wealth with little cash are, in France, mostly tenants with saving accounts and not homeowners.
+**Four weaknesses are visible already.**
 
-## What has been tried
+1. **The French surveys disagree.** Registered job seekers put their chance of work within three months at 50 per cent, and the ECB's respondents at 30. The questions and the samples differ, and the ECB has only about 150 unemployed French respondents a wave. The first survey had a response rate of about 15 per cent, corrected by weights, and is a working paper.
+2. **The optimism is mostly about the near future.** Registered job seekers put their chance of work within two years at 74 per cent, close to the 70 in version 2.1, while the excess fall comes from fear of the long run. The effect could be small.
+3. **Education may point the wrong way.** The model's excess is among households without a degree. In the United States they are also the most optimistic, but in the French survey the most optimistic group has more graduates than the most pessimistic one (46 per cent against 35).
+4. **The average fear of losing a job comes from a minority.** The median answer is about 1 per cent, so one common belief for everybody would misstate it.
 
-Three quarterly two-asset designs were built for Germany once version 2 was settled, and `docs/history/V3_START.md` (sections 139 to 141) records them.
+## What would change in the model
 
-| Design | What happened |
+| Part | Version 2.1 | Version 3 |
+|---|---|---|
+| Choices | made on the true odds of losing and finding work | made on believed odds |
+| What happens to households | the true odds | the same |
+| Dread of job loss, in A | the true odds | believed odds |
+| Wellbeing | one account | what people live through, with the cost of mistaken beliefs shown separately |
+
+Beliefs about finding work need one number a country, a common factor on the odds of leaving unemployment for work. Beliefs about losing work need a second. Each is fitted to the measured gap between what people expect and what then happens to them, never to spending. Patience is refitted as before.
+
+## Stages and stop rules
+
+The lines are set now, before any run. France with G alone comes first. It starts from version 2.1 with the inactivity rate for ages 25 to 54, where the fall is 15.5 per cent.
+
+| Stage | Work | Go on only if |
+|---|---|---|
+| **0. Evidence** | Extract the French gaps at 3, 6 and 12 months with their errors, ask the authors for them by education, and settle which survey is the main one. Find the French gap for losing a job. | One factor fits the gaps at 3, 6 and 12 months within two standard errors, and the main survey is chosen before any model run |
+| **1. Quick test** | Two full runs on GitHub with patience held fixed, one for each French survey, on beliefs about finding work only | The fall is at most 13.4 per cent with the main survey |
+| **2. French pilot** | Add beliefs about losing work and refit patience | All the tests below hold |
+| **3. Dimensions** | Switch on A, then S and E, for France, with dread on believed odds | Each dimension switched off returns the pilot exactly, and correct beliefs return version 2.1 |
+| **4. Germany and Italy** | Germany on its own panel, Italy on the ECB survey only, flagged as weaker | The same rules, with Italy reported as a sensitivity if its belief cannot be measured |
+| **5. Results** | The job insecurity and benefit scenarios of version 2.1, run again | Version 2.1's main results are confirmed, or the changes are reported |
+
+The line of 13.4 is the midpoint between the starting fall of 15.5 and the 11.3 in the data, the same rule as for housing. It is stricter than the 14.0 used in the robustness check because the starting point is lower.
+
+**Tests for the French pilot, none of them used in the fit**
+
+| Test | Pass |
 |---|---|
-| Housing with rent, a minimum size and later a rental yield | Few households owned, and almost none were owners with little cash |
-| The same with mortgages and no risk to house prices | In the household type tested, every owner borrowed to the limit |
-| A generic illiquid asset with a fixed cost of moving funds, as in Kaplan and Violante (2014) | The overall shares were matched, but owners with little cash were about as common with tertiary education as without it, and spending out of a windfall over twelve months fell to 0.18 against 0.46 in the survey |
+| Fall in spending, six months | at most 13.4 per cent |
+| Its timing | the cut per euro lost is larger in the second quarter than in the first, as in the bank accounts |
+| Its pattern by cash | households with the least cash cut most per euro lost, and those with the most cut least |
+| Spent from a windfall in 12 months | between 0.19 and 0.47 |
+| Registered job seekers' belief at 24 months | within 5 points of the survey's 74 per cent |
 
-None of them had a life cycle.
+If stage 0 or 1 fails, version 3 stops there, at the cost of some reading and two runs. If the pilot fails, one page records why and version 2.1 stands. No line moves after a run has been seen.
 
-## What stays open
+**What I expect.** Stage 1 could go either way. Removing the flow into inactivity altogether brings the fall to 10.2 per cent, so changing the odds households face can be enough. Measured beliefs move the near future most, however, and they are a much smaller change than that test.
 
-The fall in spending on job loss is about one and a half times the French evidence over six months. Counting saving accounts as cash hardly changes it (0.167 against 0.171). The scoping note suggests that better buffers alone will not close it. In Italy homeowners are nearly half of the households with little cash, but most have no mortgage, and I know of no Italian evidence on job loss comparable to the French study.
+## Candidates I set aside
 
-These figures use data from the Eurosystem Household Finance and Consumption Survey.
+| Candidate | Why not now |
+|---|---|
+| Housing over the life cycle | Closed on 28 December 2026. Homeowners with little cash are 0.0285 of French households not retired, under the line of 0.03, and four in five households with little cash are tenants. The [scoping note](paper/sage_v3_scope.md) has the design and the result. |
+| A generic illiquid asset, or housing without a life cycle | Three designs were tried on the quarterly model and failed (`docs/history/V3_START.md`, sections 139 to 141). |
+| Wealth at the top | The richest tenth hold 36 to 42 per cent of liquid wealth in the model and 69 to 81 in the HFCS. It is a real miss, but it bears little on job loss or on the dimensions. |
+| Hiring and wages that respond to policy | Worth doing after beliefs, since how benefits affect job finding depends on what job seekers expect. |
+| An interest rate set within the model, more countries, moves between places | Left out for the reasons in the [model note](paper/sage_v2_note.pdf). |
+
+These figures use data from the Eurosystem Household Finance and Consumption Survey and the ECB Consumer Expectations Survey.
 
 ## References
 
+Balleer, A., Duernecker, G., Forstner, S. and Goensch, J. (2026). The effects of biased labor market expectations on consumption, wealth inequality, and welfare. *American Economic Journal: Macroeconomics*, 18(1), 297-335. I have read the 2022 working version and only the abstract of the published one.
+
+Balleer, A., Duernecker, G., Forstner, S. and Goensch, J. (2026b). Biased expectations and labor market outcomes: evidence from German survey data and implications for the East-West wage gap. *Journal of Monetary Economics*, 159, 103917. Read in the accepted version.
+
 Bonnet, O., Le Grand, F., Olivia, T., Ragot, X. and Wilner, L. (2024). The consumption response to unemployment: evidence from French bank account data. *INSEE Documents de travail* 2024-23.
 
-Kaplan, G., Mitman, K. and Violante, G. L. (2020). The housing boom and bust: model meets evidence. *Journal of Political Economy*, 128(9), 3285-3345.
+Crépon, B., Frot, A. and Gaillac, C. (2026). Biases-informed job search guidance: characterization, implications, and targeting support. Working paper with France Travail, arXiv 2608.16827.
 
-Kaplan, G. and Violante, G. L. (2014). A model of the consumption response to fiscal stimulus payments. *Econometrica*, 82(4), 1199-1239.
+European Central Bank. Consumer Expectations Survey, series Q2300 and Q2350.

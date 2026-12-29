@@ -1,0 +1,60 @@
+# per cent; script data/beliefs/job_beliefs.py
+source,country,event,measure,period,value
+ECB survey,FR,"find a job, 3 months",mean,2020-Q2 to 2026-Q4,30.1
+ECB survey,FR,"find a job, 3 months",median,2020-Q2 to 2026-Q4,21.0
+ECB survey,FR,"find a job, 3 months",respondents a wave,2020-Q2 to 2026-Q4,153.7
+ECB survey,DE,"find a job, 3 months",mean,2020-Q2 to 2026-Q4,23.7
+ECB survey,DE,"find a job, 3 months",median,2020-Q2 to 2026-Q4,12.7
+ECB survey,DE,"find a job, 3 months",respondents a wave,2020-Q2 to 2026-Q4,130.7
+ECB survey,IT,"find a job, 3 months",mean,2020-Q2 to 2026-Q4,20.9
+ECB survey,IT,"find a job, 3 months",median,2020-Q2 to 2026-Q4,9.7
+ECB survey,IT,"find a job, 3 months",respondents a wave,2020-Q2 to 2026-Q4,245.0
+ECB survey,FR,"lose the job, 3 months",mean,2020-Q2 to 2026-Q4,8.5
+ECB survey,FR,"lose the job, 3 months",median,2020-Q2 to 2026-Q4,0.9
+ECB survey,FR,"lose the job, 3 months",respondents a wave,2020-Q2 to 2026-Q4,1723.6
+ECB survey,DE,"lose the job, 3 months",mean,2020-Q2 to 2026-Q4,7.8
+ECB survey,DE,"lose the job, 3 months",median,2020-Q2 to 2026-Q4,1.1
+ECB survey,DE,"lose the job, 3 months",respondents a wave,2020-Q2 to 2026-Q4,1695.0
+ECB survey,IT,"lose the job, 3 months",mean,2020-Q2 to 2026-Q4,9.6
+ECB survey,IT,"lose the job, 3 months",median,2020-Q2 to 2026-Q4,0.9
+ECB survey,IT,"lose the job, 3 months",respondents a wave,2020-Q2 to 2026-Q4,2014.1
+model,FR,"back in work, 3 months","version 2.1, both groups, stock",,24.2
+model,FR,"back in work, 6 months","version 2.1, both groups, stock",,38.0
+model,FR,"back in work, 12 months","version 2.1, both groups, stock",,54.4
+model,FR,"back in work, 24 months","version 2.1, both groups, stock",,70.4
+model,FR,"back in work, 3 months","version 2.1, both groups, new",,36.4
+model,FR,"back in work, 6 months","version 2.1, both groups, new",,52.6
+model,FR,"back in work, 12 months","version 2.1, both groups, new",,66.9
+model,FR,"back in work, 24 months","version 2.1, both groups, new",,81.3
+model,FR,"back in work, 3 months","exits by education, durations, below tertiary, stock",,17.1
+model,FR,"back in work, 6 months","exits by education, durations, below tertiary, stock",,28.8
+model,FR,"back in work, 12 months","exits by education, durations, below tertiary, stock",,44.4
+model,FR,"back in work, 24 months","exits by education, durations, below tertiary, stock",,62.6
+model,FR,"back in work, 3 months","exits by education, durations, below tertiary, new",,27.1
+model,FR,"back in work, 6 months","exits by education, durations, below tertiary, new",,43.0
+model,FR,"back in work, 12 months","exits by education, durations, below tertiary, new",,58.7
+model,FR,"back in work, 24 months","exits by education, durations, below tertiary, new",,77.2
+model,FR,"back in work, 3 months","exits by education, durations, tertiary, stock",,28.9
+model,FR,"back in work, 6 months","exits by education, durations, tertiary, stock",,45.8
+model,FR,"back in work, 12 months","exits by education, durations, tertiary, stock",,64.9
+model,FR,"back in work, 24 months","exits by education, durations, tertiary, stock",,81.7
+model,FR,"back in work, 3 months","exits by education, durations, tertiary, new",,39.9
+model,FR,"back in work, 6 months","exits by education, durations, tertiary, new",,60.2
+model,FR,"back in work, 12 months","exits by education, durations, tertiary, new",,76.8
+model,FR,"back in work, 24 months","exits by education, durations, tertiary, new",,91.6
+model,FR,"back in work, 3 months","exits by education, oneyear, below tertiary, stock",,12.1
+model,FR,"back in work, 6 months","exits by education, oneyear, below tertiary, stock",,21.1
+model,FR,"back in work, 12 months","exits by education, oneyear, below tertiary, stock",,34.3
+model,FR,"back in work, 24 months","exits by education, oneyear, below tertiary, stock",,51.5
+model,FR,"back in work, 3 months","exits by education, oneyear, below tertiary, new",,21.6
+model,FR,"back in work, 6 months","exits by education, oneyear, below tertiary, new",,35.3
+model,FR,"back in work, 12 months","exits by education, oneyear, below tertiary, new",,50.0
+model,FR,"back in work, 24 months","exits by education, oneyear, below tertiary, new",,69.4
+model,FR,"back in work, 3 months","exits by education, oneyear, tertiary, stock",,21.8
+model,FR,"back in work, 6 months","exits by education, oneyear, tertiary, stock",,36.0
+model,FR,"back in work, 12 months","exits by education, oneyear, tertiary, stock",,53.8
+model,FR,"back in work, 24 months","exits by education, oneyear, tertiary, stock",,72.1
+model,FR,"back in work, 3 months","exits by education, oneyear, tertiary, new",,33.5
+model,FR,"back in work, 6 months","exits by education, oneyear, tertiary, new",,52.3
+model,FR,"back in work, 12 months","exits by education, oneyear, tertiary, new",,69.2
+model,FR,"back in work, 24 months","exits by education, oneyear, tertiary, new",,86.7
