@@ -1,0 +1,20 @@
+# Eurostat lfsi_long_e06, inactivity to employment, per cent a quarter; script data/labour/inactive_exit_prime_age.py
+country,age,year,value
+FR,Y15-74,2015,2
+FR,Y15-74,2016,3
+FR,Y15-74,2017,3
+FR,Y15-74,2018,2
+FR,Y15-74,2019,3
+FR,Y15-74,2022,3
+FR,Y15-74,2023,3
+FR,Y15-74,2024,3
+FR,Y15-74,mean,2.7500
+FR,Y25-54,2015,7
+FR,Y25-54,2016,7
+FR,Y25-54,2017,8
+FR,Y25-54,2018,7
+FR,Y25-54,2019,8
+FR,Y25-54,2022,9
+FR,Y25-54,2023,9
+FR,Y25-54,2024,9
+FR,Y25-54,mean,8.0000

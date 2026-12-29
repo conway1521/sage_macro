@@ -1,5 +1,5 @@
 # Why spending falls too much on job loss: France, G, version 2.1, with saving accounts counted as cash (patience 0.957, gap
-# 0.100, run 52056140970; written over the runner's own copy of the calibration file). Nothing is fitted.
+# 0.100, run 52056140970, or those v3_refit_inactive.jl passes in SAGE_V3_BETA and SAGE_V3_GAP; written over the runner's own copy of the calibration file). Nothing is fitted.
 #
 # Every household that loses its job is set against its twin: the same cash carried out of the last quarter in work and the
 # same persistent earning power, but still employed. This is the model's counterpart of the control group in Bonnet and
@@ -20,7 +20,7 @@
 #   julia --project=scripts/run_env scripts/probe_v3_loss_channels.jl VARIANT [smoke]
 get(ENV, "GITHUB_ACTIONS", "") == "true" || error("runs on GitHub only: it overwrites calibration_v5q_FR_G.txt in the checkout")
 open(joinpath(@__DIR__, "calibration_v5q_FR_G.txt"), "w") do io
-    println(io, "# saving accounts counted as cash, run 52056140970 (runner's copy only)\nbeta_annual = 0.957000\nbeta_gap_annual = 0.100000")
+    println(io, "# saving accounts counted as cash, run 52056140970 (runner's copy only)\nbeta_annual = $(get(ENV, "SAGE_V3_BETA", "0.957000"))\nbeta_gap_annual = $(get(ENV, "SAGE_V3_GAP", "0.100000"))")
 end
 include(joinpath(@__DIR__, "modular_workers.jl"))
 using Printf
