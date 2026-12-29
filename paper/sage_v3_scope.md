@@ -36,7 +36,7 @@ I therefore count saving accounts as cash in version 3, and I define the group o
 |---|---|---|---|
 | Spent from a windfall in 12 months | 0.73 | 0.47 | 0.33 |
 | Fall in spending, first 20 weeks | 0.165 | 0.162 | 0.044 (Sweden) |
-| Fall in spending, six months | 0.171 | not computed | 0.113 |
+| Fall in spending, six months | 0.171 | 0.167 | 0.113 |
 | Patience a year, tertiary and below | 0.82 and 0.69 | 0.96 and 0.86 | |
 
 The wider definition repairs most of the windfall miss without any housing. It leaves the fall on job loss almost where it was, so that fall is what version 3 has left to explain. More cash and more patience hardly moved it, which is a warning that housing may not move it either.
@@ -240,6 +240,8 @@ The HFCS tables of Section 5 were computed on 28 December 2026 with `hfcs_protoc
 **Reading.** Three things follow. In France about four in five households with little cash are tenants, whom housing wealth cannot explain. The French gap by education is also among tenants, at 0.127 (0.012), while homeowners as a whole show no clear gap on either definition of cash. The earlier view that homeowners with little cash are concentrated below tertiary education came from tenants with saving accounts. Finally, neither French difference reaches twice its standard error, so the tests by education and by age could hardly tell a good model from a poor one. Homeowners with a loan do show a gap by education of 0.010 (0.005), just over two standard errors, but this group is only 0.019 of households.
 
 **How close the call is.** The French share is half a standard error below 0.03, so the survey cannot say that the true share is below the line. The rule was set on the estimate before the table was seen, and I keep to it. The weak gaps by education and age point the same way and do not depend on where the line is.
+
+**The starting point for the fall.** The second input of Gate 0 came in after the decision. With saving accounts as cash, version 2.1's fall over six months is 0.167 in France, against 0.171 on the narrow definition. The limit in Gate 3 would have become 0.140. It does not bear on the result.
 
 **Germany and Italy.** Germany is below the line as well. Italy is well above it, but most of its homeowners with little cash have no mortgage, and I know of no Italian evidence on spending after a job loss that matches the French study. Moving the pilot to Italy would be a different project with a different question.
 

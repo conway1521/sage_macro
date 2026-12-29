@@ -34,7 +34,7 @@ None of them had a life cycle.
 
 ## What stays open
 
-The fall in spending on job loss is about one and a half times the French evidence over six months. Counting saving accounts as cash hardly changes it on the 20-week measure (0.162 against 0.165). The scoping note suggests that better buffers alone will not close it. In Italy homeowners are nearly half of the households with little cash, but most have no mortgage, and I know of no Italian evidence on job loss comparable to the French study.
+The fall in spending on job loss is about one and a half times the French evidence over six months. Counting saving accounts as cash hardly changes it (0.167 against 0.171). The scoping note suggests that better buffers alone will not close it. In Italy homeowners are nearly half of the households with little cash, but most have no mortgage, and I know of no Italian evidence on job loss comparable to the French study.
 
 These figures use data from the Eurosystem Household Finance and Consumption Survey.
 
