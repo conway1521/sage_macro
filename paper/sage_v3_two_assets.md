@@ -1,0 +1,106 @@
+# SAGE version 3: two assets
+
+Draft of 30 December 2026. France with G alone comes first. Parts marked "waits for the test" depend on the wealth test described in the [roadmap](../ROADMAP.md).
+
+# 1. What it is for
+
+Version 2.1 holds only cash, and it needs very impatient households to match how little cash people have. The French household in the middle has net wealth of 2.96 years of income, and the model gives it 0.15. Version 3 restates the wealth side with two assets, cash and wealth that is costly to move. The aim is one model that gets wealth, cash, spending after a job loss and spending from a windfall right together.
+
+Version 2.1 stays as it is. With the second asset switched off, version 3 has to return it.
+
+# 2. What went wrong before
+
+I tried a second asset three times on the quarterly model in October 2026, for Germany, and set it aside. The record is in `docs/history/V3_START.md`, section 141.
+
+| Attempt | What happened | What changes now |
+|---|---|---|
+| Housing with rent, then with mortgages | Almost nobody owned, or every owner borrowed to the limit | No housing. The second asset stands for all wealth that is not cash |
+| A general second asset, fitted to households with little cash | The fit held, but windfall spending was 0.18 against 0.46 in the survey, and those with wealth and little cash were in the wrong education group | Net wealth and cash are the targets, and households with little cash become a test |
+| The same, all fits | Net wealth was never a target, and it stayed far below the data | Net wealth comes first |
+
+Two other points came out of rereading that work.
+
+**Cash was defined too narrowly for France.** Saving accounts such as the Livret A were counted as wealth that is hard to reach. About 0.22 of French households then appear to have wealth and little cash, and most of the later work tried to reproduce them. With saving accounts as cash, homeowners with little cash are only 0.029 of households. The moment that was hardest to fit is therefore mostly a matter of definition in France.
+
+**The solve script appears to have left out the tax that pays for benefits.** This is my reading of `test_egm2_quarterly.jl`, which I have not tested by a run. If it is right, the German figures above come from households that were slightly too rich, and they should not be quoted as results.
+
+# 3. The model
+
+Everything not listed here is version 2.1: income, job loss, benefits by quarter, the income floor, the two education groups, the hours a job asks and the fixed interest rate.
+
+| Part | Choice | Source |
+|---|---|---|
+| Cash | Current and saving accounts, real return of -1.39 per cent a year | ECB, as in version 2.1 |
+| Second asset | All other net wealth, real return of 2.15 per cent a year, which stays inside the asset | cash return plus the measured premium of housing over bills, 3.54 points (Jordà and co-authors 2019) |
+| Moving between them | A fixed cost each time, in either direction | Kaplan and Violante (2014) |
+| Borrowing | None | version 2.1 |
+| Patience | One level for everybody | no gap by education, unless the tests ask for it |
+| Deaths | None | version 2.1 |
+
+**Why a fixed cost.** It is the simplest cost that makes people keep cash for small shocks and use wealth for large ones, which is what the French job losers seem to do. Kaplan, Moll and Violante (2018) use a smooth cost instead, which is the alternative if households move money too rarely or too often.
+
+**Why no deaths.** The earlier attempts let households die and be replaced by poor ones. Leaving that out means that version 3 differs from version 2.1 in one thing only. It also makes the wealth test the limit of this model when moving money costs nothing, apart from the lower return on cash.
+
+**The return on cash is on the low side.** It is the rate on overnight deposits, while saving accounts pay more. My range for the two together is -1.4 to 0.1 per cent (housing scope, Section 4.1). It is kept at version 2.1's value first, and the upper end is a check.
+
+# 4. Fit and tests
+
+Two parameters face two moments, all for French households not retired in the HFCS 2021, with saving accounts counted as cash.
+
+| Fitted | Moment | Value | Close enough |
+|---|---|---|---|
+| Patience | Median net wealth over median income | 2.955 years | within 5 per cent |
+| Cost of moving | Median cash over median income | 0.286 years | within 0.03 |
+
+| Test, never used in the fit | Evidence | Passes if |
+|---|---|---|
+| Fall in spending, mean of the first two quarters out of work | 0.113 (Bonnet and co-authors 2024) | 0.09 to 0.135 |
+| Spent from a windfall in 12 months | 0.33 (HFCS) | 0.26 to 0.40 |
+| Households with little cash | 0.139 (HFCS) | 0.11 to 0.17 |
+| The same, below tertiary less tertiary | 0.137 (HFCS) | above 0.07 |
+| Homeowners with little cash | 0.029 (HFCS) | reported only, since the model has no homes |
+
+The ranges are about a fifth either side of the evidence, and half the gap for education. They are my choice and are set before any run. The cut in spending by the cash that job losers hold is added once the first fit exists, because the current code measures it for one asset only.
+
+# 5. What the wealth test decides
+
+**Waits for the test.** One asset is fitted to all net wealth as if every euro could be spent at once. Its fall should be close to the smallest this model can give.
+
+| Test result | Design |
+|---|---|
+| Fall at or below 0.113, and households with a normal amount of cash cut by 0.40 per euro or less | The model of Section 3, with nothing added |
+| Fall at or below 0.113, but those households cut by more | The model of Section 3 is run, and the cut by cash held becomes a required test |
+| Fall above 0.113 | A second change goes in from the start, a group of households that put too much weight on the present (Ganong and Noel 2019) |
+
+# 6. Where I expect trouble
+
+**Windfalls are the harder test.** The wealth test already points to little spending from a windfall, about 0.09 against 0.33. Locking wealth away raises this, and the earlier German fits show that it may not rise enough.
+
+**If only windfalls or low cash fail, one change is allowed.** It is a group of impatient households whose share in each education group is fitted to the share with little cash, 0.196 and 0.059. Aguiar, Bils and Boar (2025) argue for differences in preferences of this kind. How impatient they are needs a published value or a moment of its own before it is built. Windfall spending would remain a test.
+
+**Other limits.** The model has no life cycle, so it cannot speak of saving for old age, and with one return for everybody it will miss the wealth of the richest.
+
+# 7. Stages and stop rules
+
+| Stage | Work | Go on only if |
+|---|---|---|
+| 0 | The wealth test | done, read by its own rules |
+| 1 | A map: a few values of patience and of the cost, France, G | the two moments move with the two parameters, and solves settle |
+| 2 | The fit, and the second asset switched off for France | both moments are met, and version 2.1 comes back to six decimals |
+| 3 | The tests of Section 4 | the fall and the windfall pass, with the one change of Section 6 if needed |
+| 4 | Germany and Italy, then A, S and E | each dimension switched off returns the model without it |
+
+If stage 3 fails after the one change, version 3 stops and version 2.1 stands. Germany and Italy have no spending study like the French one, so there the fall is reported and not judged.
+
+**Computing.** Each point is ten household problems, each its own job on GitHub (`.github/workflows/two_asset.yml`). Nothing runs on the laptop.
+
+# References
+
+I have read the papers marked with a star, in part or in full. The others I know from summaries or earlier notes, and they are to be read before this becomes a paper.
+
+* Aguiar, M., Bils, M. and Boar, C. (2025). Who are the hand-to-mouth? *Review of Economic Studies*.
+* Bonnet, O., Le Grand, F., Olivia, T., Ragot, X. and Wilner, L. (2024). The consumption response to unemployment: evidence from French bank account data. *INSEE Documents de travail* 2024-23. (star)
+* Ganong, P. and Noel, P. (2019). Consumer spending during unemployment: positive and normative implications. *American Economic Review*, 109(7), 2383-2424. (star)
+* Jordà, Ò., Knoll, K., Kuvshinov, D., Schularick, M. and Taylor, A. M. (2019). The rate of return on everything, 1870-2015. *Quarterly Journal of Economics*, 134(3), 1225-1298.
+* Kaplan, G. and Violante, G. L. (2014). A model of the consumption response to fiscal stimulus payments. *Econometrica*, 82(4), 1199-1239.
+* Kaplan, G., Moll, B. and Violante, G. L. (2018). Monetary policy according to HANK. *American Economic Review*, 108(3), 697-743.

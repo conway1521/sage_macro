@@ -1,0 +1,107 @@
+# Version 3, two assets (paper/sage_v3_two_assets.md): each household problem of each point is its own job, then they are
+# added up. Nothing is committed.
+name: two_asset
+on:
+  workflow_dispatch:
+    inputs:
+      points:
+        description: "Points BETA,CHI0[,GAP] separated by spaces"
+        required: true
+      only:
+        description: "One problem alone, CELL,TYPE, to time it (empty: all ten)"
+        default: ""
+      prep:
+        description: "Run id whose prep file is used again (empty: make it)"
+        default: ""
+permissions:
+  actions: read
+  contents: read
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        env:
+          P: ${{ inputs.points }}
+          O: ${{ inputs.only }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          only = [tuple(map(int, os.environ["O"].split(",")))] if os.environ["O"].strip() else [(c, t) for c in (1, 2) for t in range(1, 6)]
+          inc = [{"pt": i, "ci": c, "t": t, "args": " ".join(str(float(v)) for v in q.split(","))} for i, q in enumerate(os.environ["P"].split()) for c, t in only]
+          open(os.environ["GITHUB_OUTPUT"], "a").write("matrix=" + json.dumps({"include": inc}) + "\n")
+          PY
+      - uses: actions/checkout@v4
+      - if: inputs.prep != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREV: ${{ inputs.prep }}
+        run: gh run download "$PREV" -n prep -D SAGE_Bewley/scripts
+      - if: inputs.prep == ''
+        uses: julia-actions/setup-julia@v2
+        with:
+          version: "1.7.2"
+      - if: inputs.prep == ''
+        uses: julia-actions/cache@v2
+      - if: inputs.prep == ''
+        env:
+          SAGE_WORKERS: "3"
+          SAGE_MEM: "1"
+          SAGE_SOLVER: egm
+          SAGE_DREAD_CHOICE: "0"
+        run: |
+          julia --project=SAGE_Bewley/scripts/run_env -e 'using Pkg; Pkg.instantiate()'
+          cd SAGE_Bewley && julia --project=scripts/run_env scripts/v3_two_asset.jl prep
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prep
+          path: SAGE_Bewley/scripts/v3_two_asset_prep.txt
+  solve:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.prep.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: "1.7.2"
+      - uses: julia-actions/cache@v2
+      - run: julia --project=SAGE_Bewley/scripts/run_env -e 'using Pkg; Pkg.instantiate()'
+      - uses: actions/download-artifact@v4
+        with:
+          name: prep
+          path: SAGE_Bewley/scripts
+      - name: Solve point ${{ matrix.pt }}, cell ${{ matrix.ci }}, type ${{ matrix.t }}
+        env:
+          SAGE_WORKERS: "1"
+          SAGE_MEM: "1"
+          SAGE_SOLVER: egm
+          SAGE_DREAD_CHOICE: "0"
+          JULIA_NUM_THREADS: "4"
+        run: cd SAGE_Bewley && julia --project=scripts/run_env scripts/v3_two_asset.jl solve ${{ matrix.ci }} ${{ matrix.t }} ${{ matrix.args }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: out-${{ matrix.pt }}-${{ matrix.ci }}-${{ matrix.t }}
+          path: SAGE_Bewley/scripts/v3_two_asset_out.txt
+  reduce:
+    needs: solve
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: out-*
+          path: out
+      - run: python3 SAGE_Bewley/scripts/v3_two_asset_reduce.py out | tee summary.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: summary
+          path: summary.txt

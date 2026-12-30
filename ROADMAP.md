@@ -1,6 +1,6 @@
 # Version 3: two assets
 
-Version 2.1 is the current model and does not wait for this page. I decided on 30 December 2026 that version 3 will have two assets, cash and wealth that is costly to reach. Its design is not written yet. A test for France comes first, to say how much of the spending miss a restated wealth side can close and what else the design needs. Firms that respond, the earlier plan, move to a later version and are kept below.
+Version 2.1 is the current model and does not wait for this page. I decided on 30 December 2026 that version 3 will have two assets, cash and wealth that is costly to reach. Its design is drafted in [the two-asset note](paper/sage_v3_two_assets.md). A test for France comes first, to say how much of the spending miss a restated wealth side can close and what else the design needs. Firms that respond, the earlier plan, move to a later version and are kept below.
 
 ## Why two assets
 
