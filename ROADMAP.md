@@ -20,7 +20,15 @@ The measures differ between the annual and quarterly rows. With realistic wealth
 
 France, G, one asset fitted to all net wealth as if every euro could be spent at once (`SAGE_Bewley/scripts/v3_net_wealth.jl`, which holds the reading rules, set before any run). Locking wealth away should only weaken it as a buffer, so the fall found there is read as the smallest a two-asset model at the same wealth would give. Job losers in the French study hold about 3.3 months of income in cash and almost no other financial wealth, so the cut is also reported for losers with 2 to 4.5 months.
 
-**Result:** pending.
+**Result (30 December 2026): wealth is enough to close the gap in the fall.** With patience of 0.9706 the middle household has 2.87 years of income in wealth, within the 5 per cent I allowed around 2.955, and almost nobody sits at the top of the grid (run 52689731323).
+
+| France, G | Version 2.1, saving accounts as cash | One asset fitted to all wealth | Evidence |
+|---|---|---|---|
+| Fall in spending, mean of the first two quarters out of work | 0.167 | 0.048 | 0.113 |
+| Cut per euro lost, job losers with 2 to 4.5 months of income in cash | 0.78 | 0.33 | 0.34 to 0.36, all job losers |
+| Spent from a windfall in 12 months | 0.47 | 0.08 | 0.33 |
+
+The evidence on the fall lies between the two columns, so by the rules set beforehand the two-asset model is built with nothing added. Windfall spending also lies between them, and it is now far too low, which makes it the harder test. Two cautions apply. Job losers in this version hold 51 months of income on average, far more than in the French study. The fall is the smallest a two-asset model should give, which I expect and have not proved.
 
 # Later: firms that respond
 

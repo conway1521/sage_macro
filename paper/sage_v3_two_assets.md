@@ -1,6 +1,6 @@
 # SAGE version 3: two assets
 
-Draft of 30 December 2026. France with G alone comes first. Parts marked "waits for the test" depend on the wealth test described in the [roadmap](../ROADMAP.md).
+Draft of 30 December 2026. France with G alone comes first. The wealth test described in the [roadmap](../ROADMAP.md) is done and settles Section 5.
 
 # 1. What it is for
 
@@ -64,7 +64,7 @@ The ranges are about a fifth either side of the evidence, and half the gap for e
 
 # 5. What the wealth test decides
 
-**Waits for the test.** One asset is fitted to all net wealth as if every euro could be spent at once. Its fall should be close to the smallest this model can give.
+**Settled on 30 December 2026: the first row holds.** The fall is 0.048 and the cut 0.33 per euro, so nothing is added to Section 3. One asset was fitted to all net wealth as if every euro could be spent at once. Its fall should be close to the smallest this model can give.
 
 | Test result | Design |
 |---|---|
@@ -74,7 +74,7 @@ The ranges are about a fifth either side of the evidence, and half the gap for e
 
 # 6. Where I expect trouble
 
-**Windfalls are the harder test.** The wealth test already points to little spending from a windfall, about 0.09 against 0.33. Locking wealth away raises this, and the earlier German fits show that it may not rise enough.
+**Windfalls are the harder test.** The wealth test already points to little spending from a windfall, 0.08 against 0.33. Locking wealth away raises this, and the earlier German fits show that it may not rise enough.
 
 **If only windfalls or low cash fail, one change is allowed.** It is a group of impatient households whose share in each education group is fitted to the share with little cash, 0.196 and 0.059. Aguiar, Bils and Boar (2025) argue for differences in preferences of this kind. How impatient they are needs a published value or a moment of its own before it is built. Windfall spending would remain a test.
 
@@ -84,8 +84,8 @@ The ranges are about a fifth either side of the evidence, and half the gap for e
 
 | Stage | Work | Go on only if |
 |---|---|---|
-| 0 | The wealth test | done, read by its own rules |
-| 1 | A map: a few values of patience and of the cost, France, G | the two moments move with the two parameters, and solves settle |
+| 0 | The wealth test (done) | read by its own rules, passed |
+| 1 | A map: patience 0.9706 and 0.9735, cost 0.1, 0.2 and 0.4 of a quarter's income, France, G (run 52743330026) | the two moments move with the two parameters, and solves settle |
 | 2 | The fit, and the second asset switched off for France | both moments are met, and version 2.1 comes back to six decimals |
 | 3 | The tests of Section 4 | the fall and the windfall pass, with the one change of Section 6 if needed |
 | 4 | Germany and Italy, then A, S and E | each dimension switched off returns the model without it |
