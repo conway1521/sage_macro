@@ -22,8 +22,15 @@ get(ENV, "GITHUB_ACTIONS", "") == "true" || error("runs on GitHub only: it overw
 open(joinpath(@__DIR__, "calibration_v5q_FR_G.txt"), "w") do io
     println(io, "# saving accounts counted as cash, run 52056140970 (runner's copy only)\nbeta_annual = $(get(ENV, "SAGE_V3_BETA", "0.957000"))\nbeta_gap_annual = $(get(ENV, "SAGE_V3_GAP", "0.100000"))")
 end
+if haskey(ENV, "SAGE_V3_WEALTH")         # the runner's own copy: say how far from converged a household problem is when it runs out of iterations
+    let f = joinpath(@__DIR__, "egm_core.jl"), t = read(f, String), l = "        (dist < tol || stalled) && break\n"
+        length(split(t, l)) == 2 || error("egm_core.jl has changed: the line to extend is not there once")
+        write(f, replace(t, l => l * "        it == maxit && println(\"LASTDIST \", dist, \" beta \", p.β, \" floor \", floor_on)\n"))
+    end
+end
 include(joinpath(@__DIR__, "modular_workers.jl"))
 using Printf
+haskey(ENV, "SAGE_V3_WEALTH") && include(joinpath(@__DIR__, "v3_levels_parallel.jl"))
 length(ARGS) >= 1 || error("usage: VARIANT [smoke]")
 const VARIANT = ARGS[1]
 VARIANT in ("base", "noN", "nocliff", "both") || error("VARIANT is base, noN, nocliff or both")
@@ -196,6 +203,11 @@ if haskey(ENV, "SAGE_V3_BAND")           # losers by cash in months of the incom
         @printf("%s %.1f to %.1f months (%.3f)\n", lab, l, h, R_[1] / S[1]); report("cash $lab", R_)
     end
     @printf("losers' cash: mean %.2f months; share at the top of the grid %.2e\n", S[2] / S[1] / ym, sum(T[end-1:end, 1]) / S[1])
+end
+if haskey(ENV, "SAGE_V3_WEALTH")         # is it fitted? the same economy, at the same levels of hours
+    r = _solve(c, nothing; disk = false, any_thresholds = true); q = r.wealth_p50 / (4 * r.median_income); W = r.Wtot ./ r.Wtot[end]
+    @printf("ECONOMY median wealth/yr %.4f (target 2.9552) | p90 %.1f of %.0f | at the top of the grid %.2e | htm %.4f | MPC 12m %.4f | fall Kolsrud %.4f | budget %.1e | %s\n",
+            q, r.wealth_p90, c.a_max, 1 - W[end-2], r.hand_to_mouth_kvw, r.mpc12, r.fall_kolsrud, r.budget_gap, abs(q / 2.9552 - 1) < 0.05 ? "FITTED" : "off")
 end
 println("\nstudy, France: income 0.3123, spending 0.1127, per euro lost 0.335 (mean of monthly ratios 0.36), by liquidity quartile 0.56 to 0.19")
 println("DONE")
