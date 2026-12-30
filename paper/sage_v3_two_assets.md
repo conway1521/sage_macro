@@ -114,7 +114,7 @@ All sixty household problems finished. Each settled only within the solver's acc
 
 **One thing to check.** Up to 0.7 per cent of households sit at the last two points of the wealth grid, so the fit is run on a higher grid as well.
 
-# 9. The fit (31 December 2026, run 52821849500)
+# 9. The fit (30 December 2026, run 52821849500)
 
 Patience of 0.972 and a cost of 0.25 of a quarter's income meet both targets. A higher wealth grid changes nothing that matters, so the two points at the top of the grid were not driving the result.
 
