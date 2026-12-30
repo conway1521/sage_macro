@@ -127,6 +127,8 @@ Patience of 0.972 and a cost of 0.25 of a quarter's income meet both targets. A 
 | Households with little cash | 0.095 | 0.096 | 0.139 | 0.11 to 0.17 | fails, too few |
 | Gap by education in little cash | 0.037 | 0.037 | 0.137 | above 0.07 | fails, too small |
 
+**Switched off, the second asset returns version 2.1.** All ten French household types agree with it, with a largest difference of 0.000000005 (run 52860109162). Stage 2 is complete.
+
 The four misses point the same way. The model has too few households that live close to the edge, above all below tertiary education. By Section 6 one change is allowed, a group of impatient households. The taxes are still version 2.1's and raise slightly more than the income floor now costs (0.0013 against 0.0018 a quarter), which is to be closed at the final fit.
 
 # References
