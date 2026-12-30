@@ -27,7 +27,7 @@ for key in sorted(pts):
         s = [d for d in ds if d["id"][0] == c]; ws = sum(d["w"][0] for d in s)
         cell.append(sum(d["w"][0] * (d["mom"][0] + d["mom"][1]) for d in s) / ws if s else float("nan"))
     nw = quant(ds[0]["ngrid"], add("N"), 0.5) / y; cash = quant(ds[0]["agrid"], add("W"), 0.5) / y
-    print(f"patience {key[0]:.4f} cost {key[1]:.3f} gap {key[2]:.3f} | {len(ds)} of 10, weight {W:.4f}{'' if len(ds) == 10 else ' INCOMPLETE, do not read'}"
+    print(f"patience {key[0]:.4f} cost {key[1]:.3f} gap {key[2]:.3f} top {key[3]:.0f} | {len(ds)} of 10, weight {W:.4f}{'' if len(ds) == 10 else ' INCOMPLETE, do not read'}"
           f" | net wealth {nw:.3f} cash {cash:.3f} | little cash {m[0] + m[1]:.4f} ({cell[0]:.3f}, {cell[1]:.3f}), of which no wealth {m[0]:.4f}"
           f" | 12 months {m[2]:.4f} | fall {(f1 + f2) / 2:.4f} ({f1:.4f}, {f2:.4f}) | moving {m[3]:.4f} | none in second asset {m[7]:.4f}"
           f" | tops {m[5]:.1e} {m[6]:.1e} | floor outlay {m[4]:.6f} against {ds[0]['outlay21'][0]:.6f} | largest stall {max(d['stalled'][0] for d in ds):.1e}")

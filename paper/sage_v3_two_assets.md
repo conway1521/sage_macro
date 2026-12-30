@@ -94,6 +94,26 @@ If stage 3 fails after the one change, version 3 stops and version 2.1 stands. G
 
 **Computing.** Each point is ten household problems, each its own job on GitHub (`.github/workflows/two_asset.yml`). Nothing runs on the laptop.
 
+# 8. The map (30 December 2026, run 52743330026)
+
+All sixty household problems finished. Each settled only within the solver's accepted limit, with a largest remaining gap of 0.01.
+
+| Patience, cost | Net wealth | Cash | Fall | Windfall, 12 months | Little cash (below tertiary, tertiary) |
+|---|---|---|---|---|---|
+| 0.9706, 0.1 | 2.59 | 0.208 | 0.068 | 0.150 | 0.121 (0.133, 0.097) |
+| 0.9706, 0.2 | 2.43 | 0.261 | 0.072 | 0.171 | 0.102 (0.115, 0.077) |
+| 0.9706, 0.4 | 2.21 | 0.312 | 0.079 | 0.189 | 0.090 (0.104, 0.064) |
+| 0.9735, 0.1 | 3.93 | 0.218 | 0.054 | 0.132 | 0.117 (0.128, 0.096) |
+| 0.9735, 0.2 | 3.75 | 0.278 | 0.058 | 0.150 | 0.098 (0.111, 0.074) |
+| 0.9735, 0.4 | 3.53 | 0.338 | 0.064 | 0.166 | 0.086 (0.099, 0.061) |
+| **Evidence** | **2.955** | **0.286** | **0.113** | **0.33** | **0.139 (0.196, 0.059)** |
+
+**Stage 1 passes.** Patience moves wealth and the cost moves cash, so the two are told apart. Read between the points, both targets are met near patience 0.972 and a cost of 0.25 of a quarter's income.
+
+**At that point the tests should fail, by the same reading.** The fall would be about 0.067, windfall spending 0.165, little cash 0.096 and the gap by education 0.04. All four are too small.
+
+**One thing to check.** Up to 0.7 per cent of households sit at the last two points of the wealth grid, so the fit is run on a higher grid as well.
+
 # References
 
 I have read the papers marked with a star, in part or in full. The others I know from summaries or earlier notes, and they are to be read before this becomes a paper.

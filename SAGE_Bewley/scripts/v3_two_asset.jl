@@ -2,7 +2,7 @@
 # more and costs a fixed amount to move (Kaplan and Violante 2014). Version 2.1's files are read and not changed.
 #
 #   v3_two_asset.jl prep                              hours, taxes and median income of version 2.1, to v3_two_asset_prep.txt
-#   v3_two_asset.jl solve CELL TYPE BETA CHI0 [GAP]   one education cell and permanent type, to v3_two_asset_out.txt
+#   v3_two_asset.jl solve CELL TYPE BETA CHI0 [GAP TOP NODES]   one education cell and permanent type, to v3_two_asset_out.txt
 #
 # BETA is yearly patience, the same in both cells unless GAP is given (GAP is taken off below tertiary). CHI0 is the cost
 # of moving in quarters of version 2.1's median disposable income. No deaths: with them the model would not return version
@@ -34,13 +34,14 @@ if TA_ARGS[1] == "prep"
 end
 
 ci, t = parse.(Int, TA_ARGS[2:3]); β, χ = parse.(Float64, TA_ARGS[4:5]); gap = length(TA_ARGS) >= 6 ? parse(Float64, TA_ARGS[6]) : 0.0
+top = length(TA_ARGS) >= 7 ? parse(Float64, TA_ARGS[7]) : 160.0; nodes = length(TA_ARGS) >= 8 ? round(Int, parse(Float64, TA_ARGS[8])) : 36     # the wealth grid
 0 < β < 1 && χ >= 0 && gap >= 0 || error("patience in (0, 1), cost and gap not negative")
 pr = Dict(split(l, " ")[1] => parse.(Float64, split(l, " ")[2:end]) for l in eachline(PREP))
 med = pr["median"][1]
 R2 = manual_input("FR", "r_deposits_real") + manual_input("FR", "illiquid_premium")
 c = SAGEConfig(c0; effort_by_cell = (pr["levels1"], pr["levels2"]), lumptax = c0.lumptax + pr["tax"][1], beta_bar = β^(1 / 4),
                beta_cell = ((β - gap)^(1 / 4) - β^(1 / 4), 0.0), illiquid = true, chi0 = χ * med, death = 0.0,
-               nb = 120, b_max = c0.a_max, nk = 36, k_max = 160.0, k_mid = 32 * med, k_sub = 4)
+               nb = 120, b_max = c0.a_max, nk = nodes, k_max = top, k_mid = 32 * med, k_sub = 4)
 cs = cells_of(c); _, bw = betas_by_cell(c); w = cs[ci].share * bw[ci][t]
 p = update(params_of(c, cs[ci])[t]; social_strength = 0.0, Rk = R2^(1 / 4))
 @printf("cell %d type %d weight %.4f | patience %.4f, cost %.3f quarters of income | R %.5f Rk %.5f a quarter | %d states, cash %d x wealth %d, %d threads\n",
@@ -49,14 +50,14 @@ tt = @elapsed s = solve_participation_logit(p, 1.0; theta = c.theta, full = true
 cel = cell_summary(p, s); g = agency_summary(p, s); λ = s.lambda
 @printf("solved in %.1f min, %d full steps, stalled %.1e\n", tt / 60, s.iters, s.stalled); flush(stdout)
 # net wealth on a grid that reaches both tops
-NG = SAGEBewley.exponential_grid(0.0, 200.0, 800, 3.0); N = zeros(length(NG))
+NG = SAGEBewley.exponential_grid(0.0, top + 40.0, 800, 3.0); N = zeros(length(NG))
 for m in eachindex(s.k), i in eachindex(s.a)
     q = sum(view(λ, i, m, :)); q > 0 || continue
     x = s.a[i] + s.k[m]; j = clamp(searchsortedlast(NG, x), 1, length(NG) - 1); u = clamp((x - NG[j]) / (NG[j+1] - NG[j]), 0.0, 1.0)
     N[j] += q * (1 - u); N[j+1] += q * u
 end
 open(OUT, "w") do io
-    println(io, "id ", ci, " ", t, " ", β, " ", χ, " ", gap); println(io, "w ", w); println(io, "stalled ", s.stalled)
+    println(io, "id ", ci, " ", t, " ", β, " ", χ, " ", gap, " ", top); println(io, "w ", w); println(io, "stalled ", s.stalled)
     println(io, "median ", med); println(io, "outlay21 ", pr["outlay"][1])
     println(io, "agrid ", fl(s.a)); println(io, "W ", fl(vec(sum(cel.W, dims = 1)))); println(io, "ngrid ", fl(NG)); println(io, "N ", fl(cumsum(N)))
     println(io, "ygrid ", fl(YGRID)); println(io, "Y ", fl(cel.Y))
