@@ -114,6 +114,21 @@ All sixty household problems finished. Each settled only within the solver's acc
 
 **One thing to check.** Up to 0.7 per cent of households sit at the last two points of the wealth grid, so the fit is run on a higher grid as well.
 
+# 9. The fit (31 December 2026, run 52821849500)
+
+Patience of 0.972 and a cost of 0.25 of a quarter's income meet both targets. A higher wealth grid changes nothing that matters, so the two points at the top of the grid were not driving the result.
+
+| France, G | Two assets | Higher grid | Evidence | Pass range | Result |
+|---|---|---|---|---|---|
+| Median net wealth, years | 2.92 | 2.92 | 2.955 | within 5 per cent | fitted |
+| Median cash, years | 0.288 | 0.288 | 0.286 | within 0.03 | fitted |
+| Fall in spending | 0.067 | 0.067 | 0.113 | 0.09 to 0.135 | fails, too small |
+| Windfall, 12 months | 0.166 | 0.167 | 0.33 | 0.26 to 0.40 | fails, too small |
+| Households with little cash | 0.095 | 0.096 | 0.139 | 0.11 to 0.17 | fails, too few |
+| Gap by education in little cash | 0.037 | 0.037 | 0.137 | above 0.07 | fails, too small |
+
+The four misses point the same way. The model has too few households that live close to the edge, above all below tertiary education. By Section 6 one change is allowed, a group of impatient households. The taxes are still version 2.1's and raise slightly more than the income floor now costs (0.0013 against 0.0018 a quarter), which is to be closed at the final fit.
+
 # References
 
 I have read the papers marked with a star, in part or in full. The others I know from summaries or earlier notes, and they are to be read before this becomes a paper.
