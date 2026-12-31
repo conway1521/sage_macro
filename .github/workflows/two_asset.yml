@@ -39,7 +39,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PREV: ${{ inputs.prep }}
-        run: gh run download "$PREV" -n prep -D SAGE_Bewley/scripts
+        run: rm -f SAGE_Bewley/scripts/v3_two_asset_prep.txt && gh run download "$PREV" -n prep -D SAGE_Bewley/scripts
       - if: inputs.prep == ''
         uses: julia-actions/setup-julia@v2
         with:
