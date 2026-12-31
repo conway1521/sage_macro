@@ -131,11 +131,59 @@ Patience of 0.972 and a cost of 0.25 of a quarter's income meet both targets. A 
 
 The four misses point the same way. The model has too few households that live close to the edge, above all below tertiary education. By Section 6 one change is allowed, a group of impatient households. The taxes are still version 2.1's and raise slightly more than the income floor now costs (0.0013 against 0.0018 a quarter), which is to be closed at the final fit.
 
+# 10. The impatient group: what it could deliver (30 December 2026)
+
+**How impatient.** I found two published values for a year's patience. Aguiar, Bils and Boar (2025) have a two-asset model like this one, and in their version where only patience differs the impatient type is at 0.68, with a fifth of households (May 2023 draft, Section 5.3). Ampudia, Cooper, Le Blanc and Zhu (2024) estimate 0.752 for French households without college (BIS working paper 1102, Table 5). Ganong and Noel (2019) find a similar group in the United States, a quarter of households, but with a bias towards the present that this solver does not have.
+
+**The screen.** Impatient households were solved with cash only (run 52870011616) and combined with the map of Section 8, read between and beyond its points. For each level, patience and the moving cost are set to wealth and cash again, and the group's share in each education group to the share with little cash. Every row lies outside the map, so these are estimates and not solves.
+
+| Patience of the group | Its share (below tertiary, tertiary) | Moving cost, quarters of income | Little cash | Windfall | Fall |
+|---|---|---|---|---|---|
+| 0.50 | 0.15 (0.22, 0.00) | 0.42 | 0.149 | 0.27 | 0.078 |
+| 0.60 | 0.22 (0.32, 0.02) | 0.56 | 0.149 | 0.30 | 0.082 |
+| **0.68** | **0.34 (0.47, 0.09)** | **1.04** | **0.149** | **0.36** | **0.088** |
+| 0.752 | 0.39 (0.54, 0.10) | 1.20, at my limit | 0.138 | 0.36 | 0.091 |
+| 0.80 | 0.42 (0.60, 0.07) | 1.20, at my limit | 0.124 | 0.35 | 0.092 |
+| Evidence | | | 0.139 | 0.33 | 0.113 |
+
+**Reading.** Windfalls and little cash can both be matched. The fall rises from 0.067 to about 0.09, the lower end of its range, and no level of impatience brings it much higher. An impatient household cuts its spending by about 0.17 after a job loss at every level tried, so only a larger group raises the fall. My earlier estimate that windfalls would stay near 0.21 was too low, because it left out the refit.
+
+# 11. The impatient group: the design
+
+| Part | Choice | Source or moment |
+|---|---|---|
+| Patience of the group | 0.68 a year | Aguiar, Bils and Boar (2025), a United States value carried to France, flagged |
+| Share below tertiary | fitted | households with little cash, 0.196 |
+| Share with tertiary education | fitted | households with little cash, 0.059 |
+| Patience of everybody else | fitted again | median net wealth, 2.955 years |
+| Moving cost | fitted again | median cash, 0.286 years |
+| Taxes | closed at the final fit | the income floor's cost |
+
+Four parameters face four moments. The little-cash tests of Section 4 are used up by the fit, so **two tests remain, the fall and the windfall, with the ranges of Section 4 unchanged**. The main check is the French value of 0.752.
+
+**What could go wrong**
+
+1. **The fall may miss.** The estimate of 0.088 is just under the lower line of 0.09.
+2. **The moving cost may be too large to believe.** One quarter of median income is about 6,800 euros, against 1,000 dollars in Kaplan and Violante (2014) and 4,504 in Aguiar, Bils and Boar.
+3. **The other households may have to be very patient.** At 0.978 their patience times the return on wealth is 0.999 a year. Wealth then spreads out without settling, so the top of the grid has to be watched. The true value should be a little lower, since the reading beyond the map understates how fast wealth grows there.
+4. **The group is large.** Nearly half of those below tertiary education would be impatient, against a fifth to a quarter of all households in the two American studies.
+
+**Rules, set before the runs.** The fit counts only if fewer than 1 per cent of households sit at the last two points of the wealth grid. A moving cost above one quarter of median income is reported as a failure of plausibility, whatever the tests say. If the fall or the windfall misses its range at the final fit, version 3 stops and version 2.1 stands.
+
+**The runs.** No new model code is needed, because a group is the same household problem at another patience.
+
+| Step | Points | Household problems |
+|---|---|---|
+| A | The group at 0.68 with the second asset, cost 0.5 and 1.0, to confirm that it holds cash only | 20 |
+| B | Everybody else at patience 0.975 and 0.977, cost 0.5 and 1.0, to replace the reading beyond the map | 40 |
+| C | The fit from A and B, solved once with the taxes closed, then the check at 0.752 | about 40 |
+
 # References
 
 I have read the papers marked with a star, in part or in full. The others I know from summaries or earlier notes, and they are to be read before this becomes a paper.
 
-* Aguiar, M., Bils, M. and Boar, C. (2025). Who are the hand-to-mouth? *Review of Economic Studies*.
+* Aguiar, M., Bils, M. and Boar, C. (2025). Who are the hand-to-mouth? *Review of Economic Studies*, 92(3), 1293-1340. (star, in the May 2023 draft. The published values are still to check.)
+* Ampudia, M., Cooper, R., Le Blanc, J. and Zhu, G. (2024). MPC heterogeneity and the dynamic response of consumption to monetary policy. *American Economic Journal: Macroeconomics*, 16(3). (star, in BIS working paper 1102. The published table is still to check.)
 * Bonnet, O., Le Grand, F., Olivia, T., Ragot, X. and Wilner, L. (2024). The consumption response to unemployment: evidence from French bank account data. *INSEE Documents de travail* 2024-23. (star)
 * Ganong, P. and Noel, P. (2019). Consumer spending during unemployment: positive and normative implications. *American Economic Review*, 109(7), 2383-2424. (star)
 * Jordà, Ò., Knoll, K., Kuvshinov, D., Schularick, M. and Taylor, A. M. (2019). The rate of return on everything, 1870-2015. *Quarterly Journal of Economics*, 134(3), 1225-1298.
