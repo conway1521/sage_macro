@@ -1,6 +1,6 @@
 # SAGE version 3: two assets
 
-Draft of 30 December 2026. France with G alone comes first. The wealth test described in the [roadmap](../ROADMAP.md) is done and settles Section 5.
+**Stopped on 1 January 2027, and version 2.1 stands.** The result is in Section 12. Sections 1 to 11 are kept as they were written before it, from 30 December 2026. The wealth test is described in the [roadmap](../ROADMAP.md).
 
 # 1. What it is for
 
@@ -177,6 +177,33 @@ Four parameters face four moments. The little-cash tests of Section 4 are used u
 | A | The group at 0.68 with the second asset, cost 0.5 and 1.0, to confirm that it holds cash only | 20 |
 | B | Everybody else at patience 0.975 and 0.977, cost 0.5 and 1.0, to replace the reading beyond the map | 40 |
 | C | The fit from A and B, solved once with the taxes closed, then the check at 0.752 | about 40 |
+
+# 12. The impatient group: the result (1 January 2027)
+
+**Version 3 stops here, by the rule set before the runs.** With the group in place the fall in spending after a job loss is 0.084, below the lower line of 0.09. Spending from a windfall passes. The moving cost also fails the plausibility line.
+
+| France, G | Without the group | With the group at 0.68 | Evidence | Pass range | Result |
+|---|---|---|---|---|---|
+| Median net wealth, years | 2.92 | 3.07 | 2.955 | within 5 per cent | fitted |
+| Median cash, years | 0.288 | 0.286 | 0.286 | within 0.03 | fitted |
+| Little cash, below tertiary | | 0.194 | 0.196 | | fitted |
+| Little cash, tertiary | | 0.059 | 0.059 | | fitted |
+| Windfall, 12 months | 0.166 | 0.345 | 0.33 | 0.26 to 0.40 | passes |
+| **Fall in spending** | 0.067 | **0.084** | 0.113 | 0.09 to 0.135 | **fails, too small** |
+| Moving cost, quarters of median income | 0.25 | 1.67 | | at most 1 | fails plausibility |
+| Households at the last two points of the wealth grid | | 0.6 per cent | | under 1 per cent | the fit counts |
+
+These are the values of the final solve, with the tax cut by 0.00037 a quarter to match what the income floor costs (run 53113954512). The group is 33 per cent of households, 46 per cent of those below tertiary education and 7 per cent of those with it. Everybody else has a patience of 0.97785 a year.
+
+**Why it misses.** The group holds only cash and cuts its spending by about 0.165 after a job loss. Once it is in the model, the other households have to be more patient to keep median net wealth at its target. They then hold more wealth, a median of 8.6 years of income, and cut by only 0.050. The two effects nearly cancel.
+
+**The check at 0.752 gives the same answer.** The fall is 0.085 and the windfall 0.35. The moving cost reaches the highest value I allowed, three quarters of income, and the patience of the others lies beyond the solved points, so this row is an estimate.
+
+**How firm it is.** Three readings of the fall at 0.68, between solved points and at the final solve, lie between 0.084 and 0.085. The gap to the line is small, about half a percentage point. The moving cost of about 11,400 euros would stop me from using this fit even if the fall had passed.
+
+**What the work leaves.** One model now matches net wealth, cash, little cash by education and windfall spending in France, which version 2.1 does not. It misses the fall from the other side, 0.084 where version 2.1 gives 0.167 and the evidence 0.113. Germany, Italy and the dimensions A, S and E were not run.
+
+**The runs.** Step A and the first half of B are run 52992013646, the points at 0.977 and 0.978 with higher costs are run 53052821642. One of those 40 problems reached GitHub's time limit. It was filled from either neighbour and then left out, and the fall stayed between 0.0845 and 0.085. One problem of the final solve finished but crashed while closing, and it was run again.
 
 # References
 

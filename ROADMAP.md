@@ -1,5 +1,9 @@
 # Version 3: two assets
 
+**Version 3 stopped on 1 January 2027, and version 2.1 stands.** With two assets and a group of impatient households, the model matches French wealth, cash, little cash and windfall spending. The fall in spending after a job loss is 0.084 against 0.113, just below the line of 0.09 set beforehand, and the cost of moving money would be about 11,400 euros, too large to believe. Details are in Section 12 of [the two-asset note](paper/sage_v3_two_assets.md). What comes next is open.
+
+The text below is the plan as it stood before the result.
+
 Version 2.1 is the current model and does not wait for this page. I decided on 30 December 2026 that version 3 will have two assets, cash and wealth that is costly to reach. Its design is drafted in [the two-asset note](paper/sage_v3_two_assets.md). A test for France comes first, to say how much of the spending miss a restated wealth side can close and what else the design needs. Firms that respond, the earlier plan, move to a later version and are kept below.
 
 ## Why two assets
