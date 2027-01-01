@@ -86,7 +86,8 @@ jobs:
           SAGE_DREAD_CHOICE: "0"
           JULIA_NUM_THREADS: "4"
         run: cd SAGE_Bewley && julia --project=scripts/run_env scripts/v3_two_asset.jl solve ${{ matrix.ci }} ${{ matrix.t }} ${{ matrix.args }}
-      - uses: actions/upload-artifact@v4
+      - if: ${{ !cancelled() }}      # Julia can crash while closing, after the results are written
+        uses: actions/upload-artifact@v4
         with:
           name: out-${{ matrix.pt }}-${{ matrix.ci }}-${{ matrix.t }}
           path: SAGE_Bewley/scripts/v3_two_asset_out.txt

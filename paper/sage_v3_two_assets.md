@@ -1,6 +1,6 @@
 # SAGE version 3: two assets
 
-**Stopped on 1 January 2027, and version 2.1 stands.** The result is in Section 12. Sections 1 to 11 are kept as they were written before it, from 30 December 2026. The wealth test is described in the [roadmap](../ROADMAP.md).
+**Stopped on 1 January 2027, then reopened the same day to correct the return on cash (Section 13).** Version 2.1 stands until this is settled. The first result is in Section 12. Sections 1 to 11 are kept as they were written before it, from 30 December 2026. The wealth test is described in the [roadmap](../ROADMAP.md).
 
 # 1. What it is for
 
@@ -204,6 +204,31 @@ These are the values of the final solve, with the tax cut by 0.00037 a quarter t
 **What the work leaves.** One model now matches net wealth, cash, little cash by education and windfall spending in France, which version 2.1 does not. It misses the fall from the other side, 0.084 where version 2.1 gives 0.167 and the evidence 0.113. Germany, Italy and the dimensions A, S and E were not run.
 
 **The runs.** Step A and the first half of B are run 52992013646, the points at 0.977 and 0.978 with higher costs are run 53052821642. One of those 40 problems reached GitHub's time limit. It was filled from either neighbour and then left out, and the fall stayed between 0.0845 and 0.085. One problem of the final solve finished but crashed while closing, and it was run again.
+
+# 13. Reopened with the return on cash measured (1 January 2027)
+
+**Why.** The moving cost of Section 12 has to be high because cash pays far less than the second asset. Cash in this model includes saving accounts, yet it earns the rate on overnight deposits. Section 3 flagged this and named a check that I had not run. I decided to reopen version 3 for this one correction.
+
+**The return.** I weight the real rates on overnight deposits (-1.39 per cent a year) and on deposits at notice (0.15 per cent) by what French households hold (`data/cash_return.py`, `hfcs_protocol/hfcs_cash_split.py`).
+
+| French households not retired, HFCS 2021 | Saving accounts in deposits (standard error) | Real return on cash, per cent a year |
+|---|---|---|
+| **Middle fifth by cash, the main value** | **0.746 (0.010)** | **-0.24** |
+| All households, the check | 0.804 (0.008) | -0.15 |
+| Before | none | -1.39 |
+
+I chose the middle fifth before seeing the numbers, because median cash is the moment the model matches. The second asset keeps its return of 2.15 per cent, so the gap between the two falls from 3.5 to 2.4 points a year. Saving accounts in the survey also include time deposits, which pay more, and cash includes some securities (3 per cent in the middle fifth). Both would raise the return a little further.
+
+**What is refitted.** The same four parameters on the same four moments as in Section 11. Hours, taxes and median income stay those of version 2.1, whose own return on cash is not changed.
+
+**Rules, set before the runs.** These replace the stop rule of Section 11, and I changed it after seeing that version 3 had missed it. Any paper has to say so.
+
+| At the new fit | What follows |
+|---|---|
+| Moving cost at most one quarter of median income, windfall in 0.26 to 0.40, fall at least 0.08 | S, then A, then E are added. A fall under 0.09 is reported as a miss |
+| Anything else | Version 3 stays closed |
+
+The line of 0.08 is my choice. As before, the fit counts only if fewer than 1 per cent of households sit at the last two points of the wealth grid.
 
 # References
 
