@@ -1,6 +1,6 @@
 """Fit of the impatient group from solved two-asset points, France, G (paper/sage_v3_two_assets.md, Section 11).
 
-    python3 v3_impatient_fit.py LOW DIR [DIR ...]     LOW is the group's yearly patience; DIRs hold the solved problems
+    python3 v3_impatient_fit.py LOW DIR [DIR ...] [--at SHARE1 SHARE2]     --at reads one solved fit at given shares. LOW is the group's yearly patience; DIRs hold the solved problems
 Four parameters (patience of the others, moving cost, the group's share in each education group) on four moments (median
 net wealth 2.955, median cash 0.286, little cash 0.196 and 0.059). The solved points are read between: linear in patience
 and in the log of the cost. LOW = 0 means no group. The windfall and the fall are tests and are not fitted."""
@@ -8,6 +8,8 @@ import collections, glob, math, sys
 import numpy as np
 from scipy.optimize import least_squares
 
+AT = None
+if "--at" in sys.argv: i = sys.argv.index("--at"); AT = (float(sys.argv[i+1]), float(sys.argv[i+2])); del sys.argv[i:i+3]
 low = float(sys.argv[1]); CG = np.concatenate([[0], np.geomspace(1e-5, 16, 1500)]); NG = np.concatenate([[0], np.geomspace(1e-5, 260, 2500)])
 P = ("W", "N", "Y", "m", "K"); M = collections.defaultdict(dict)
 for d0 in sys.argv[2:]:
@@ -23,6 +25,7 @@ def quant(g, c, q):
     return g[0] if k == 0 else g[k] if c[k] <= c[k-1] else g[k-1] + (q - c[k-1]) / (c[k] - c[k-1]) * (g[k] - g[k-1])
 def mix(parts): return {c: {p: sum(a * M[k][c][p] for k, a in parts) for p in P} for c in T}
 def along(xs, x, f):                                     # two nearest solved values, extended in a line outside them
+    if len(xs) == 1: return [(xs[0], 1.0)]
     i = min(max(sum(v <= x for v in xs) - 1, 0), len(xs) - 2); t = (f(x) - f(xs[i])) / (f(xs[i+1]) - f(xs[i])); return [(xs[i], 1 - t), (xs[i+1], t)]
 def others(b, x):
     out = []
@@ -48,7 +51,7 @@ def fit():
             if best is None or o.cost < best.cost: best = o
     return best.x[0], math.exp(best.x[1]), lam(best.x), best.cost
 print("solved points:", ", ".join(f"{b:.4f}/{x:.3g}" for b, x in sorted(M)))
-b, x, lam, cost = fit(); r = total(b, x, lam); xs = [k[1] for k in M]
+b, x, lam, cost = (B[0], max(k[1] for k in M), AT, 0.0) if AT else fit(); r = total(b, x, lam); xs = [k[1] for k in M]
 print(f"FIT group {low:.3f} | others {b:.5f}, cost {x:.3f} quarters of income, share {r['share']:.3f} ({lam[0]:.4f}, {lam[1]:.4f}), distance {cost:.1e}"
       + ("" if B[0] <= b <= B[-1] and min(xs) <= x <= max(xs) else " | OUTSIDE THE SOLVED POINTS"))
 print(f"net wealth {r['nw']:.3f} (2.955) cash {r['cash']:.3f} (0.286) little cash {r['htm']:.4f} ({r['cell'][0]:.3f}, {r['cell'][1]:.3f})")
