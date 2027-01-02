@@ -2,11 +2,12 @@
 # more and costs a fixed amount to move (Kaplan and Violante 2014). Version 2.1's files are read and not changed.
 #
 #   v3_two_asset.jl prep                              hours, taxes and median income of version 2.1, to v3_two_asset_prep.txt
-#   v3_two_asset.jl solve CELL TYPE BETA CHI0 [GAP TOP NODES DTAX RCASH]   one education cell and permanent type, to v3_two_asset_out.txt
+#   v3_two_asset.jl solve CELL TYPE BETA CHI0 [GAP TOP NODES DTAX RCASH DEATH LOSS]   one education cell and permanent type, to v3_two_asset_out.txt
 #
 # BETA is yearly patience, the same in both cells unless GAP is given (GAP is taken off below tertiary). CHI0 is the cost
-# of moving in quarters of version 2.1's median disposable income. No deaths: with them the model would not return version
-# 2.1, and the wealth test (v3_net_wealth.jl) would not be its limit. Cash earns version 2.1's return and the second asset
+# of moving in quarters of version 2.1's median disposable income. DEATH is the yearly chance of leaving, replaced by a household
+# with no wealth; BETA then includes survival, and the wealth left behind leaves the model. LOSS multiplies the chance of losing
+# a job. Without them (0 and 1) the model is the one of Sections 3 to 14 of the note. Cash earns version 2.1's return and the second asset
 # the measured premium of housing over bills on top, as in the wealth test. The hours a job asks and the tax are version
 # 2.1's, so that nothing but the way wealth is held differs; the reduce step reports by how much the floor's outlay moves.
 get(ENV, "GITHUB_ACTIONS", "") == "true" || error("runs on GitHub only: it overwrites calibration_v5q_FR_G.txt in the checkout")
@@ -37,19 +38,32 @@ ci, t = parse.(Int, TA_ARGS[2:3]); β, χ = parse.(Float64, TA_ARGS[4:5]); gap =
 top = length(TA_ARGS) >= 7 ? parse(Float64, TA_ARGS[7]) : 160.0; nodes = length(TA_ARGS) >= 8 ? round(Int, parse(Float64, TA_ARGS[8])) : 36     # the wealth grid
 dtax = length(TA_ARGS) >= 9 ? parse(Float64, TA_ARGS[9]) : 0.0     # change in the tax, to close the floor's cost at a fit
 rcash = length(TA_ARGS) >= 10 ? parse(Float64, TA_ARGS[10]) : manual_input("FR", "r_deposits_real")     # yearly return on cash, version 2.1's unless given (Section 13)
+death = length(TA_ARGS) >= 11 ? parse(Float64, TA_ARGS[11]) : 0.0; loss = length(TA_ARGS) >= 12 ? parse(Float64, TA_ARGS[12]) : 1.0     # Section 15
+sv = (1 - death)^(1 / 4)
+0 <= death < 1 && loss > 0 || error("DEATH in [0, 1), LOSS above 0")
 0 < β < 1 && χ >= 0 && gap >= 0 || error("patience in (0, 1), cost and gap not negative")
 pr = Dict(split(l, " ")[1] => parse.(Float64, split(l, " ")[2:end]) for l in eachline(PREP))
 med = pr["median"][1]
 R2 = manual_input("FR", "r_deposits_real") + manual_input("FR", "illiquid_premium")
-c = SAGEConfig(c0; effort_by_cell = (pr["levels1"], pr["levels2"]), lumptax = c0.lumptax + pr["tax"][1] + dtax, beta_bar = β^(1 / 4),
-               beta_cell = ((β - gap)^(1 / 4) - β^(1 / 4), 0.0), R_one = rcash^(1 / 4), illiquid = true, chi0 = χ * med, death = 0.0,
+c = SAGEConfig(c0; effort_by_cell = (pr["levels1"], pr["levels2"]), lumptax = c0.lumptax + pr["tax"][1] + dtax, beta_bar = β^(1 / 4) / sv,
+               beta_cell = (((β - gap)^(1 / 4) - β^(1 / 4)) / sv, 0.0), R_one = rcash^(1 / 4), illiquid = true, chi0 = χ * med, death = death,
                nb = 120, b_max = c0.a_max, nk = nodes, k_max = top, k_mid = 32 * med, k_sub = 4)
 cs = cells_of(c); _, bw = betas_by_cell(c); w = cs[ci].share * bw[ci][t]
 p = update(params_of(c, cs[ci])[t]; social_strength = 0.0, Rk = R2^(1 / 4))
+st = stypes(p); EM = findall(st .== :E); UN = findall(st .== :U)
+if loss != 1
+    Π2 = copy(p.Π_override)
+    for s in EM
+        q = sum(Π2[s, UN]); q > 0 && loss * q < 1 || error("job loss out of range")
+        for s2 in eachindex(st); Π2[s, s2] *= st[s2] === :U ? loss : (1 - loss * q) / (1 - q); end
+    end
+    global p = update(p; Π_override = Π2)
+end
+@printf("leaving %.4f a year, job loss x %.2f: %.5f a quarter\n", death, loss, sum(p.Π_override[EM[1], UN]))
 @printf("cell %d type %d weight %.4f | patience %.4f, cost %.3f quarters of income | R %.5f Rk %.5f a quarter | %d states, cash %d x wealth %d, %d threads\n",
         ci, t, w, β - (ci == 1 ? gap : 0.0), χ, p.R, p.Rk, p.nz, p.na, p.nk, Threads.nthreads()); flush(stdout)
 tt = @elapsed s = solve_participation_logit(p, 1.0; theta = c.theta, full = true)
-cel = cell_summary(p, s); g = agency_summary(p, s); λ = s.lambda
+s0a = s.a; s0k = s.k; cel = cell_summary(p, s); g = agency_summary(p, s); λ = s.lambda
 @printf("solved in %.1f min, %d full steps, stalled %.1e\n", tt / 60, s.iters, s.stalled); flush(stdout)
 # net wealth on a grid that reaches both tops
 NG = SAGEBewley.exponential_grid(0.0, top + 40.0, 800, 3.0); N = zeros(length(NG))
@@ -64,6 +78,13 @@ open(OUT, "w") do io
     println(io, "agrid ", fl(s.a)); println(io, "W ", fl(vec(sum(cel.W, dims = 1)))); println(io, "ngrid ", fl(NG)); println(io, "N ", fl(cumsum(N)))
     println(io, "ygrid ", fl(YGRID)); println(io, "Y ", fl(cel.Y))
     println(io, "mom ", fl([sum(g.hmass), sum(g.whmass), sum(g.mpc12mass), sum(λ .* s.Padj), cel.fout, sum(λ[:, end-1:end, :]), sum(λ[end-1:end, :, :]), sum(λ[:, 1, :])]))
+    # those in work and those about to lose the job: mass, cash and net wealth held (Section 15)
+    qU = [s in EM ? sum(p.Π_override[s, UN]) : 0.0 for s in eachindex(st)]; L = zeros(6)
+    for s in EM, m in eachindex(s0k), i in eachindex(s0a)
+        x = λ[i, m, s]; v = (1.0, s0a[i], s0a[i] + s0k[m])
+        for h in 1:3; L[h] += x * v[h]; L[h+3] += x * qU[s] * v[h]; end
+    end
+    println(io, "work ", fl(L)); println(io, "leave ", death, " ", loss)
     println(io, "kol ", fl(g.kolmass[1:5]))
 end
 @printf("hand-to-mouth poor %.4f, with wealth %.4f | MPC 12m %.4f | moving %.4f a quarter | no second asset %.4f | tops %.1e %.1e\n",

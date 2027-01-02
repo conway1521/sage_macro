@@ -1,6 +1,6 @@
 # SAGE version 3: two assets
 
-**Closed on 2 January 2027, and version 2.1 stands.** It was first stopped on 1 January (Section 12), then reopened the same day to correct the return on cash (Section 13). The refit does not count under the rules set for it (Section 14). Sections 1 to 11 are kept as they were written before it, from 30 December 2026. The wealth test is described in the [roadmap](../ROADMAP.md).
+**Redesigned on 2 January 2027 (Section 15).** Version 2.1 stands until the new design passes its tests. Version 3 was first stopped on 1 January (Section 12), then reopened the same day to correct the return on cash (Section 13). The refit did not count under the rules set for it (Section 14), and I then decided to correct the model. Sections 1 to 11 are kept as they were written before it, from 30 December 2026. The wealth test is described in the [roadmap](../ROADMAP.md).
 
 # 1. What it is for
 
@@ -254,6 +254,39 @@ The line of 0.08 is my choice. As before, the fit counts only if fewer than 1 pe
 
 **The runs.** The fit uses runs 53188675707 and 53188684740, and the confirming solve is run 53250777280.
 
+# 15. Redesigned: unstable jobs and households that leave (2 January 2027)
+
+**Why.** Two-asset models fit this kind of evidence elsewhere. Graves (2020), with one patience for everybody, gets a fall in spending of 0.19 in unemployment against 0.22 in the American data, without fitting it. I compared my model with the published ones and with the households behind the French evidence. Two choices of mine stand out.
+
+**The wrong people lose their jobs.** In Bonnet and co-authors (2024, Table 2) households that lose a job hold 6,715 euros of cash on average, against 21,370 for those that keep theirs, a ratio of 0.31. In the model of Section 14 the ratio to all households is about 0.88. Moving job losses towards the impatient group until the ratio is 0.50 gives a fall of about 0.119, and 0.31 gives 0.141. These two are reweighted from the solved problems and are not new solves.
+
+**Nobody ever leaves.** I had switched deaths off to stay close to version 2.1. Kaplan, Moll and Violante (2018) let 1/180 of households a quarter be replaced by others with no wealth. The October design note had already found that wealth does not settle without this when patience times the return is close to one.
+
+**Age was my first answer, and the data reject it.** I planned young and older households. In the HFCS 2021 (`hfcs_protocol/hfcs_age.py`) households in work hold on average 8,600 euros of cash when the reference person is under 25 and 51,200 at 55 to 59. Weighting by the job losses of each age (Eurostat, spells of unemployment under three months over employment, 2019) gives a ratio of 0.78. Adding education gives 0.60 to 0.78, depending on how much more often those below tertiary lose their job. The unemployed are poor at every age: 7,300 euros at 35 to 49. The gap is therefore mostly inside age groups, which agrees with the finding of Gregory, Menzio and Wiczer (2021) that a small group of American workers accounts for much of unemployment.
+
+**What changes in the model**
+
+| Part | Choice | Source |
+|---|---|---|
+| Leaving | 1/45 a year, replaced by a household with no wealth | Kaplan, Moll and Violante (2018) |
+| Wealth left behind | leaves the model, with no annuities, so that households earn the measured returns | my choice, and a difference from their paper |
+| Job loss | the impatient group loses jobs more often than the others by one ratio, the same in both education groups. The average of each education group stays that of version 2.1 | fitted |
+
+**Fit.** Five parameters on five moments: the four of Section 11 and the ratio of job losers' cash to that of others in work, 0.31. The comparison is of means, since the paper reports no medians.
+
+**Tests, set before the runs.** I return to the ranges of Section 4 and drop the lower line of Section 13.
+
+| Test | Evidence | Passes if |
+|---|---|---|
+| Fall in spending | 0.113 | 0.09 to 0.135 |
+| Windfall, 12 months | 0.33 | 0.26 to 0.40 |
+| Moving cost, quarters of median income | | at most 1 |
+| Households at the last two points of the wealth grid | | under 1 per cent |
+
+The ratio of job losers' cash comes from the same study as the fall. It is a different moment, but a paper has to say so. A ratio of job losses that looks too large against other evidence would also count against the model. If all tests pass, S, A and E follow in that order.
+
+**First runs.** A map of the other households at three levels of patience, and the group at two rates of job loss, to find where the fit lies.
+
 # References
 
 I have read the papers marked with a star, in part or in full. The others I know from summaries or earlier notes, and they are to be read before this becomes a paper.
@@ -262,6 +295,8 @@ I have read the papers marked with a star, in part or in full. The others I know
 * Ampudia, M., Cooper, R., Le Blanc, J. and Zhu, G. (2024). MPC heterogeneity and the dynamic response of consumption to monetary policy. *American Economic Journal: Macroeconomics*, 16(3). (star, in BIS working paper 1102. The published table is still to check.)
 * Bonnet, O., Le Grand, F., Olivia, T., Ragot, X. and Wilner, L. (2024). The consumption response to unemployment: evidence from French bank account data. *INSEE Documents de travail* 2024-23. (star)
 * Ganong, P. and Noel, P. (2019). Consumer spending during unemployment: positive and normative implications. *American Economic Review*, 109(7), 2383-2424. (star)
+* Graves, S. (2020). Does unemployment risk affect business cycle dynamics? *International Finance Discussion Papers* 1298, Board of Governors of the Federal Reserve System. (star, in part)
+* Gregory, V., Menzio, G. and Wiczer, D. (2021). The alpha beta gamma of the labor market. *NBER Working Paper* 28663. (abstract only)
 * Jordà, Ò., Knoll, K., Kuvshinov, D., Schularick, M. and Taylor, A. M. (2019). The rate of return on everything, 1870-2015. *Quarterly Journal of Economics*, 134(3), 1225-1298.
 * Kaplan, G. and Violante, G. L. (2014). A model of the consumption response to fiscal stimulus payments. *Econometrica*, 82(4), 1199-1239.
-* Kaplan, G., Moll, B. and Violante, G. L. (2018). Monetary policy according to HANK. *American Economic Review*, 108(3), 697-743.
+* Kaplan, G., Moll, B. and Violante, G. L. (2018). Monetary policy according to HANK. *American Economic Review*, 108(3), 697-743. (star, in part)
