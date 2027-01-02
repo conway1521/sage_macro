@@ -10,7 +10,7 @@ from scipy.optimize import least_squares
 
 AT = None
 if "--at" in sys.argv: i = sys.argv.index("--at"); AT = (float(sys.argv[i+1]), float(sys.argv[i+2])); del sys.argv[i:i+3]
-low = float(sys.argv[1]); CG = np.concatenate([[0], np.geomspace(1e-5, 16, 1500)]); NG = np.concatenate([[0], np.geomspace(1e-5, 260, 2500)])
+low = float(sys.argv[1]); CG = np.concatenate([[0], np.geomspace(1e-5, 16, 1500)]); NG = np.concatenate([[0], np.geomspace(1e-5, 500, 2700)])
 P = ("W", "N", "Y", "m", "K"); M = collections.defaultdict(dict)
 for d0 in sys.argv[2:]:
     for f in glob.glob(d0 + "/*/v3_two_asset_out.txt"):

@@ -1,6 +1,6 @@
 # SAGE version 3: two assets
 
-**Stopped on 1 January 2027, then reopened the same day to correct the return on cash (Section 13).** Version 2.1 stands until this is settled. The first result is in Section 12. Sections 1 to 11 are kept as they were written before it, from 30 December 2026. The wealth test is described in the [roadmap](../ROADMAP.md).
+**Closed on 2 January 2027, and version 2.1 stands.** It was first stopped on 1 January (Section 12), then reopened the same day to correct the return on cash (Section 13). The refit does not count under the rules set for it (Section 14). Sections 1 to 11 are kept as they were written before it, from 30 December 2026. The wealth test is described in the [roadmap](../ROADMAP.md).
 
 # 1. What it is for
 
@@ -229,6 +229,30 @@ I chose the middle fifth before seeing the numbers, because median cash is the m
 | Anything else | Version 3 stays closed |
 
 The line of 0.08 is my choice. As before, the fit counts only if fewer than 1 per cent of households sit at the last two points of the wealth grid.
+
+# 14. The refit with the corrected return: the result (2 January 2027)
+
+**Version 3 stays closed, by the rules of Section 13.** Too many households sit at the top of the wealth grid for the fit to count, and a taller grid did not help. The fall in spending also lies on the line of 0.08, so it gives no clear pass either.
+
+| France, G, group at 0.68 | Fit, between solved points | Confirming solve, 9 of 10 problems | Evidence | Rule | Result |
+|---|---|---|---|---|---|
+| Median net wealth, years | 2.955 | 2.98 | 2.955 | | fitted |
+| Median cash, years | 0.286 | 0.277 | 0.286 | | fitted |
+| Little cash, below tertiary and tertiary | 0.196, 0.059 | 0.195, 0.064 | 0.196, 0.059 | | fitted |
+| Moving cost, quarters of median income | 0.78 | 0.78 | | at most 1 | passes |
+| Windfall, 12 months | 0.344 | 0.346 | 0.33 | 0.26 to 0.40 | passes |
+| Fall in spending | 0.0811 | 0.0797 to 0.0802 | 0.113 | at least 0.08 | on the line |
+| **Households at the last two points of the wealth grid** | 1.1 per cent | **at least 1.6 per cent** | | under 1 per cent | **the fit does not count** |
+
+**What the correction did.** The moving cost halves, from 1.67 to 0.78 quarters of median income, or about 5,300 euros. The low return on cash was therefore the main reason it looked unbelievable. The fall does not improve, and goes from 0.084 to about 0.080.
+
+**The top of the grid.** The patience of the other households is 0.97716 a year. Multiplied by the return on the second asset this gives 0.998, so their wealth hardly settles. I raised the top of the grid from 240 to 360 and the share at the top did not fall below the limit. The high earners with tertiary education make up most of it. Section 6 had named this risk.
+
+**What is missing.** One problem of the confirming solve (below tertiary, highest earnings, 2 per cent of households) reached GitHub's time limit. I filled it from each of the four solved points around the fit, which gives the range for the fall. The share at the top is at least 1.6 per cent even if this problem adds nobody, so I did not run it again. The checks at 0.752 and at a return of -0.15 per cent were not run either.
+
+**A correction to the fit script.** It read net wealth on a grid that ended at 260 and dropped the households above it. In the confirming solve this put median net wealth at 2.74 in place of 2.98. The fit above and the results of Section 12 do not change with the correction.
+
+**The runs.** The fit uses runs 53188675707 and 53188684740, and the confirming solve is run 53250777280.
 
 # References
 
